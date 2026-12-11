@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "repository": "auxfix/winch",
+  "generatedAt": "2026-12-11T21:26:20.789Z",
+  "latest": "v0.0.1",
+  "releases": [
+    {
+      "version": "0.0.1",
+      "tag": "v0.0.1",
+      "title": "v0.0.1",
+      "publishedAt": "2026-12-09T16:54:20Z",
+      "prerelease": false,
+      "notesUrl": "https://github.com/auxfix/winch/releases/tag/v0.0.1",
+      "highlights": [
+        "**yt-dlp** (nightly) — the downloader itself; the in-app *Update engine*",
+        "**ffmpeg + ffprobe** — media processing, bundled next to the engine",
+        "**deno** — solves YouTube's JavaScript challenges 🧩",
+        "🎵 mp3 / 🎬 video (capped at 1080p) in one click",
+        "📊 live progress — percent, speed, ETA — plus a **live engine log**: slow"
+      ],
+      "requirements": {},
+      "assets": [
+        {
+          "os": "linux",
+          "kind": "appimage",
+          "arch": "x86_64",
+          "name": "yt-ui_0.0.1_amd64.AppImage",
+          "bytes": 294861304,
+          "sha256": null,
+          "url": "https://github.com/auxfix/winch/releases/download/v0.0.1/yt-ui_0.0.1_amd64.AppImage",
+          "mirrors": []
+        },
+        {
+          "os": "linux",
+          "kind": "deb",
+          "arch": "x86_64",
+          "name": "yt-ui_0.0.1_amd64.deb",
+          "bytes": 235591070,
+          "sha256": null,
+          "url": "https://github.com/auxfix/winch/releases/download/v0.0.1/yt-ui_0.0.1_amd64.deb",
+          "mirrors": []
+        }
+      ]
+    }
+  ]
+}

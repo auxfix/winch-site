@@ -1,0 +1,337 @@
+---
+import Base from '../layouts/Base.astro';
+import Screenshot from '../components/Screenshot.astro';
+import brand from '../brand/brand.json';
+import fallback from '../../data/releases.fallback.json';
+import {
+  formatDate,
+  formatBytes,
+  groupByOS,
+  latestRelease,
+  loadReleases,
+  OS_LABELS,
+  verifyAssets,
+  type OSName,
+} from '../lib/releases';
+
+// Build-time data (W-6, W-7): manifest → GitHub API → committed fallback;
+// every asset URL is verified to answer, dead links are dropped with a warning.
+const manifest = await loadReleases({ fallback });
+const latest = latestRelease(manifest);
+const verified = await verifyAssets(latest.assets);
+const byOS = groupByOS(verified);
+const base = import.meta.env.BASE_URL;
+
+// Requirements copy: manifest values when present, static defaults otherwise.
+const DEFAULT_REQUIREMENTS: Record<OSName, string> = {
+  linux: '64-bit glibc-based Linux (Debian/Ubuntu, Fedora, Arch …)',
+  windows: '64-bit Windows 10 or later',
+  macos: 'macOS 12 or later (Apple Silicon and Intel)',
+};
+const requirementFor = (os: OSName) => latest.requirements[os] ?? DEFAULT_REQUIREMENTS[os];
+
+// Data for the tiny OS-detect script (the only JavaScript on this page, W-2):
+// build-time JSON, no runtime calls.
+const dlData: Record<string, { url: string; label: string; name: string }> = {};
+for (const os of Object.keys(byOS) as OSName[]) {
+  const a = byOS[os][0];
+  if (a) dlData[os] = { url: a.url, label: OS_LABELS[os], name: a.name };
+}
+
+const INSTALL: Record<OSName, string[]> = {
+  linux: [
+    'AppImage: make it executable — <code>chmod +x winch_*.AppImage</code> — then run it by double-click or from the terminal. No installation needed.',
+    '.deb (Debian/Ubuntu and derivatives): <code>sudo apt install ./winch_*.deb</code>',
+  ],
+  windows: [
+    'Run the installer and follow the wizard.',
+    'Windows SmartScreen shows "Windows protected your PC" for unsigned builds: choose <strong>More info → Run anyway</strong>.',
+  ],
+  macos: [
+    'Open the .dmg and drag Winch to Applications.',
+    'First launch: right-click the app → <strong>Open</strong> → Open (unsigned build).',
+    'If Gatekeeper still refuses: <code>xattr -cr /Applications/Winch.app</code> and open the app again.',
+  ],
+};
+
+const PLATFORM_CHIPS: [string, string][] = [
+  ['YouTube', '#youtube'],
+  ['Instagram', '#instagram'],
+  ['VK', '#vk'],
+  ['Rutube', '#rutube'],
+  ['Everything else yt-dlp supports', '#other'],
+];
+
+const FAQ: [string, string][] = [
+  [
+    'Is Winch free?',
+    'Yes. Winch is free and open source under the MIT licence — no ads, no accounts, nothing to pay for. It stands on <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>, itself free software.',
+  ],
+  [
+    'Why does Instagram ask for cookies?',
+    'Instagram only serves posts to someone who is logged in. Winch does not have an account of its own, so it borrows your session: you export a cookies.txt from your browser once, and downloads then look like your own visits. The cookies guide shows how, step by step.',
+  ],
+  [
+    'Does it remove DRM or get around paywalls?',
+    'No. Winch downloads only what your browser could already show you as you — nothing more. Streams protected by DRM or content behind a login you do not have stay out of reach, by design.',
+  ],
+  [
+    'Is anything collected or sent anywhere?',
+    'No. Winch has no telemetry, no analytics and no update phone-home. The only network traffic is to the site you are downloading from (and nowhere else).',
+  ],
+];
+
+const changelog = manifest.releases.slice(0, 5);
+---
+
+<Base title={`${brand.name} — ${brand.tagline}`} description={brand.oneLiner}>
+  <section class="hero">
+    <div class="wrap">
+      <span class="badge">{brand.name}</span>
+      <h1>{brand.tagline}</h1>
+      <p class="one-liner">{brand.oneLiner}</p>
+      <div class="hero-actions">
+        <a id="dl-primary" class="btn" href="#download">Download</a>
+        <a class="btn btn-ghost" href="#download">All downloads</a>
+      </div>
+      <p class="req">
+        Free · MIT licence · Windows, macOS and Linux ·
+        <code id="dl-version">{latest.version}</code> is the latest release
+      </p>
+      <div class="hero-shot">
+        <div class="shot">
+          <Screenshot
+            name="download"
+            alt={`The ${brand.name} download tab: a URL field, a format picker and a download button.`}
+            eager
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <h2>Downloads</h2>
+      <p class="lede">
+        Version <strong>{latest.version}</strong>, published {formatDate(latest.publishedAt)}. Sizes
+        and checksums come straight from the release manifest; every link on this page was checked
+        while the site was built. The release notes live on
+        <a href={latest.notesUrl}>GitHub</a>.
+      </p>
+
+      {
+        (Object.keys(byOS) as OSName[]).map((os) => {
+          const assets = byOS[os];
+          return (
+            <div class="os-block" data-os-card={os}>
+              <h3>
+                {OS_LABELS[os]}{' '}
+                {assets.length > 0 && <span class="badge">{assets.length} file(s)</span>}
+              </h3>
+              <p class="req">Requirements: {requirementFor(os)}</p>
+              {assets.length === 0 && (
+                <p>
+                  No {OS_LABELS[os]} build in {latest.version} yet — see the{' '}
+                  <a href={latest.notesUrl}>release page</a> for what was published.
+                </p>
+              )}
+              {assets.length > 0 && (
+                <>
+                  <table>
+                    <caption>
+                      {OS_LABELS[os]} files for {brand.name} {latest.version}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">File</th>
+                        <th scope="col">Size</th>
+                        <th scope="col">SHA-256</th>
+                        <th scope="col">Mirror</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {assets.map((a) => (
+                        <tr>
+                          <td>
+                            <a href={a.url}>{a.name}</a>
+                          </td>
+                          <td>{formatBytes(a.bytes)}</td>
+                          <td>
+                            {a.sha256 ? (
+                              <code class="sha">{a.sha256}</code>
+                            ) : (
+                              <span title="not published yet">—</span>
+                            )}
+                          </td>
+                          <td>
+                            {a.mirrors.length > 0 ? (
+                              <a href={a.mirrors[0]}>mirror</a>
+                            ) : (
+                              <span title="no mirror for this release">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <ol class="install">
+                    {INSTALL[os].map((step) => (
+                      <li set:html={step} />
+                    ))}
+                  </ol>
+                </>
+              )}
+            </div>
+          );
+        })
+      }
+
+      <p class="notice">
+        SHA-256 checksums appear here from the first release that publishes the download manifest
+        (v0.1.0 on). Until then, GitHub's release page is the source of truth.
+      </p>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Features and platforms</h2>
+      <p class="lede">
+        {brand.name} is a desktop app around <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>:
+        paste a link, pick a format, get a file. Nothing to configure, nothing to install — the
+        engine ships inside the app.
+      </p>
+      <div class="card-grid">
+        <div class="card">
+          <div class="shot">
+            <Screenshot
+              name="history"
+              alt="The history tab listing previously downloaded videos."
+            />
+          </div>
+          <h3>Paste a link, get a file</h3>
+          <p>
+            Audio as mp3 or full video up to 1080p, named the way you want and placed in the folder
+            you choose. A queue keeps bigger batches moving.
+          </p>
+        </div>
+        <div class="card">
+          <h3>YouTube, Instagram, VK, Rutube — first-class</h3>
+          <p>
+            These four are treated as first-class platforms: link preview, formats, per-platform
+            hints and error messages that say what actually went wrong. And under the hood, every
+            other site yt-dlp supports works too.
+          </p>
+          <div class="chips">
+            {
+              PLATFORM_CHIPS.map(([label, anchor]) => (
+                <a href={`${base}cookies-guide/${anchor}`}>{label}</a>
+              ))
+            }
+          </div>
+        </div>
+        <div class="card">
+          <div class="shot">
+            <Screenshot
+              name="settings"
+              alt="The settings tab with folders, naming and theme options."
+            />
+          </div>
+          <h3>Private content with cookies</h3>
+          <p>
+            For platforms that only serve logged-in users, hand Winch a cookies.txt exported from
+            your browser — Chrome, Firefox and Edge. The path is stored locally; the file never
+            leaves your machine.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cookies">
+    <div class="wrap">
+      <h2>How to get cookies</h2>
+      <p class="lede">
+        Some platforms (Instagram is the usual one) only show posts to a logged-in visitor. Export a
+        <code>cookies.txt</code> from your browser, point {brand.name} at it once, and downloads work
+        as you. It takes about two minutes.
+      </p>
+      <p>
+        <a class="btn btn-ghost" href={`${base}cookies-guide/`}>Open the cookies guide</a>
+      </p>
+      <p class="notice">
+        Treat cookies.txt like a password: anyone holding it can use your session. Export it into a
+        private folder and never share the file.
+      </p>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <div class="wrap">
+      <h2>FAQ</h2>
+      {
+        FAQ.map(([q, a]) => (
+          <>
+            <h3>{q}</h3>
+            <p set:html={a} />
+          </>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="changelog">
+    <div class="wrap">
+      <h2>Changelog</h2>
+      <p class="lede">
+        The last {changelog.length} release(s), straight from the release manifest.
+      </p>
+      {
+        changelog.map((r) => (
+          <div class="release">
+            <h3>
+              {r.title} {r.prerelease && <span class="badge">pre-release</span>}{' '}
+              <span class="date">— {formatDate(r.publishedAt)}</span>
+            </h3>
+            <ul>
+              {r.highlights.map((h) => (
+                <li>{h}</li>
+              ))}
+            </ul>
+            <p>
+              <a href={r.notesUrl}>Release notes on GitHub</a>
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Build-time download data for the OS-detect script; no runtime fetches (W-2). -->
+  <script type="application/json" id="dl-data" set:html={JSON.stringify(dlData)} />
+  <script is:inline>
+    // Picks the primary Download button per visitor system (W-2). Progressive
+    // enhancement: without JS the button simply jumps to the downloads section.
+    (function () {
+      try {
+        var el = document.getElementById('dl-data');
+        var btn = document.getElementById('dl-primary');
+        if (!el || !btn) return;
+        var data = JSON.parse(el.textContent || '{}');
+        var ua = navigator.userAgent;
+        var os = /Win/i.test(ua) ? 'windows' : /Mac|iPhone|iPad/i.test(ua) ? 'macos' : 'linux';
+        var pick = data[os];
+        if (pick) {
+          btn.setAttribute('href', pick.url);
+          btn.setAttribute('rel', 'noopener');
+          btn.textContent = 'Download for ' + pick.label;
+          var card = document.querySelector('[data-os-card="' + os + '"]');
+          if (card) card.setAttribute('data-primary', '');
+        }
+      } catch (e) {
+        /* stay on the default button */
+      }
+    })();
+  </script>
+</Base>

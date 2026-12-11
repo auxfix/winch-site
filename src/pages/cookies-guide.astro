@@ -1,0 +1,149 @@
+---
+import Base from '../layouts/Base.astro';
+import brand from '../brand/brand.json';
+
+const title = `Cookies guide — ${brand.name}`;
+const description =
+  'How to export a cookies.txt for Winch from Chrome, Firefox and Edge — per platform: YouTube, Instagram, VK, Rutube and everything else.';
+
+interface Section {
+  id: string;
+  platform: string;
+  needsCookies: string;
+  extra?: string;
+}
+
+const SECTIONS: Section[] = [
+  {
+    id: 'youtube',
+    platform: 'YouTube',
+    needsCookies:
+      'Public videos and playlists need no cookies at all. Members-only or age-restricted videos do.',
+    extra:
+      'If yt-dlp reports "Sign in to confirm you are not a bot", a cookies.txt from a normal browsing session usually fixes it.',
+  },
+  {
+    id: 'instagram',
+    platform: 'Instagram',
+    needsCookies:
+      'Instagram only serves posts to a logged-in visitor, so a cookies.txt is required for almost everything.',
+    extra:
+      'Export cookies while logged in to the account that can see the posts you want. If you use two-factor login often, do the export right after a fresh login.',
+  },
+  {
+    id: 'vk',
+    platform: 'VK',
+    needsCookies:
+      'Public clips often work without cookies; private or age-gated ones need a logged-in cookies.txt.',
+  },
+  {
+    id: 'rutube',
+    platform: 'Rutube',
+    needsCookies:
+      'Most Rutube content is public. A cookies.txt helps when a video is restricted or the site asks you to sign in.',
+  },
+  {
+    id: 'other',
+    platform: 'Other sites',
+    needsCookies:
+      'Winch downloads from every site yt-dlp supports; the same recipe applies wherever a site needs a login.',
+    extra:
+      'Supported-sites list: the yt-dlp project keeps the authoritative list at github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md.',
+  },
+];
+
+const BROWSER_STEPS: [string, string[]][] = [
+  [
+    'Chrome (and any Chromium browser)',
+    [
+      'Install an extension that exports Netscape-format cookies, for example "Get cookies.txt LOCALLY" from the Chrome Web Store.',
+      'Open the platform in a tab where you are logged in.',
+      'Click the extension and export the cookies for this site only.',
+      'Save the file somewhere private, for example ~/.config/winch/cookies.txt (Windows: %APPDATA%\\winch\\cookies.txt).',
+    ],
+  ],
+  [
+    'Firefox',
+    [
+      'Install the "cookies.txt" add-on from addons.mozilla.org.',
+      'Open the platform while logged in and click the add-on\u2019s toolbar button.',
+      'Export in Netscape format and save it to a private folder.',
+    ],
+  ],
+  [
+    'Edge',
+    [
+      'Edge uses the same extension store as Chrome: install "Get cookies.txt LOCALLY" from the Microsoft Edge Add-ons store.',
+      'Open the platform while logged in and export the cookies for this site.',
+      'Save the file somewhere private.',
+    ],
+  ],
+];
+---
+
+<Base title={title} description={description}>
+  <section class="hero">
+    <div class="wrap">
+      <span class="badge">Guide</span>
+      <h1>Cookies for logged-in downloads</h1>
+      <p class="one-liner">
+        Some platforms only show content to a logged-in visitor. {brand.name} never asks for your password
+        — you hand it a <code>cookies.txt</code> exported from your own browser, and downloads then look
+        like your own visits.
+      </p>
+      <p>
+        <a href="#youtube">YouTube</a> · <a href="#instagram">Instagram</a> ·
+        <a href="#vk">VK</a> · <a href="#rutube">Rutube</a> · <a href="#other">Other sites</a>
+      </p>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>Exporting cookies.txt: Chrome, Firefox, Edge</h2>
+      {
+        BROWSER_STEPS.map(([browser, steps]) => (
+          <>
+            <h3>{browser}</h3>
+            <ol class="install">
+              {steps.map((s) => (
+                <li set:html={s} />
+              ))}
+            </ol>
+          </>
+        ))
+      }
+      <p class="notice">
+        In Chrome, point the app at the exported file (Settings → authorization) — the newer
+        <code>--cookies-from-browser chrome</code> route can fail while Chrome is running on Windows,
+        because Chrome locks its cookie database while the browser is open. Close Chrome first, or use
+        the exported file.
+      </p>
+      <p class="notice">
+        Incognito and private windows: extensions usually do not run there (Chrome and Edge need
+        "Allow in Incognito" per extension), and their cookies disappear the moment the window
+        closes — export before you close it, or use a normal window.
+      </p>
+    </div>
+  </section>
+
+  {
+    SECTIONS.map((s) => (
+      <section id={s.id}>
+        <div class="wrap">
+          <h2>
+            {s.platform} <span class="badge">#{s.id}</span>
+          </h2>
+          <p class="lede">{s.needsCookies}</p>
+          <p>
+            Export a cookies.txt from the browser you actually use the platform with (see{' '}
+            <a href="#how">the steps above</a>), then choose it in {brand.name}’s settings under
+            authorization for {s.platform.toLowerCase()}. One file is enough; re-export it when the
+            session expires.
+          </p>
+          {s.extra && <p class="notice">{s.extra}</p>}
+        </div>
+      </section>
+    ))
+  }
+</Base>

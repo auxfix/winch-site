@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prettier check
+        run: npm run format:check
+      - name: Typecheck (astro check)
+        run: npm run typecheck
+      - name: Unit tests (manifest loader)
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Internal link check
+        run: npm run check:links
+      - name: HTML validation
+        run: npm run check:html
+      - name: Accessibility (pa11y / axe-style, zero errors)
+        run: npm run check:a11y
+      - name: Lighthouse (home page)
+        run: npm run lighthouse

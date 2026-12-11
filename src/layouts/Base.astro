@@ -1,0 +1,68 @@
+---
+import '../brand/brand.css';
+import '../styles/global.css';
+import logoUrl from '../brand/logo.svg?url';
+import brand from '../brand/brand.json';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href={base}>
+          <img src={logoUrl} width="28" height="28" alt="" />
+          <span>{brand.name}</span>
+        </a>
+        <nav aria-label="Site">
+          <a href={`${base}#download`}>Download</a>
+          <a href={`${base}#faq`}>FAQ</a>
+          <a href={`${base}cookies-guide/`}>Cookies guide</a>
+          <a href={`${base}licences/`}>Licences</a>
+          <a href="https://github.com/auxfix/winch">Source</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>{brand.disclaimer}</p>
+        <ul>
+          <li><a href={`${base}licences/`}>Licence (MIT)</a></li>
+          <li><a href={`${base}licences/#third-party`}>Third-party licences</a></li>
+          <li><a href="https://github.com/auxfix/winch">Source</a></li>
+          <li><a href="https://github.com/auxfix/winch-site">This site's source</a></li>
+          <li><a href={brand.issues}>Issue tracker</a></li>
+          <li>
+            <a href="https://github.com/yt-dlp/yt-dlp">{brand.attribution}</a>
+          </li>
+        </ul>
+        <p>{brand.copyright}</p>
+      </div>
+    </footer>
+  </body>
+</html>

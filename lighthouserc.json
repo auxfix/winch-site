@@ -1,0 +1,22 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "node scripts/serve-dist.mjs",
+      "startServerReadyPattern": "listening",
+      "url": ["http://localhost:4321/winch-site/"],
+      "numberOfRuns": 1,
+      "chromeLaunchConfig": {
+        "executablePath": "/usr/bin/google-chrome-stable",
+        "args": ["--no-sandbox"]
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": "off",
+        "categories:accessibility": ["error", { "minScore": 1 }],
+        "categories:best-practices": ["error", { "minScore": 1 }],
+        "categories:seo": ["error", { "minScore": 1 }]
+      }
+    }
+  }
+}

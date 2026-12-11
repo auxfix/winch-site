@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import brand from '../brand/brand.json';
+import licenseText from '../data/LICENSE?raw';
+
+const title = `Licences — ${brand.name}`;
+const description =
+  'Winch is MIT-licensed free software; the bundled yt-dlp, FFmpeg and deno binaries carry their own licences. Full texts and source-availability notes.';
+
+const THIRD_PARTY: [string, string, string, string][] = [
+  [
+    'yt-dlp (nightly builds)',
+    'github.com/yt-dlp/yt-dlp-nightly-builds',
+    'https://github.com/yt-dlp/yt-dlp-nightly-builds',
+    'Unlicense — yt-dlp is dedicated to the public domain.',
+  ],
+  [
+    'FFmpeg / ffprobe (bundled builds)',
+    'FFmpeg — GPL-3.0-or-later',
+    'https://github.com/FFmpeg/FFmpeg',
+    'Built with --enable-gpl --enable-version3, run as a separate process; ffplay is not shipped. The complete corresponding source is the FFmpeg git tree at the revision each build was produced from — see the build repos (yt-dlp/FFmpeg-Builds for Linux and Windows; ffmpeg.martin-riedl.de for macOS). The GPL applies to the FFmpeg binaries, not to Winch itself.',
+  ],
+  [
+    'deno',
+    'github.com/denoland/deno',
+    'https://github.com/denoland/deno',
+    'MIT — © 2018–2026 the Deno authors. A JS runtime required by yt-dlp\u2019s YouTube challenge solver.',
+  ],
+];
+---
+
+<Base title={title} description={description}>
+  <section class="hero">
+    <div class="wrap">
+      <span class="badge">Licences</span>
+      <h1>Licences</h1>
+      <p class="one-liner">
+        {brand.name} is free software under the MIT licence. It runs yt-dlp and bundled FFmpeg builds
+        as separate processes — those carry their own licences, listed below.
+      </p>
+    </div>
+  </section>
+
+  <section id="mit">
+    <div class="wrap">
+      <h2>{brand.name} — MIT licence</h2>
+      <p class="lede">
+        The same text ships with the app and lives in the repository's <code>LICENSE</code> file.
+      </p>
+      <pre class="licence-text"><code>{licenseText.trim()}</code></pre>
+    </div>
+  </section>
+
+  <section id="third-party">
+    <div class="wrap">
+      <h2>Third-party licences</h2>
+      <table>
+        <caption>Components bundled with {brand.name} and their licences</caption>
+        <thead>
+          <tr>
+            <th scope="col">Component</th>
+            <th scope="col">Source</th>
+            <th scope="col">Licence</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            THIRD_PARTY.map(([name, label, url, note]) => (
+              <tr>
+                <th scope="row">{name}</th>
+                <td>
+                  <a href={url}>{label}</a>
+                </td>
+                <td>{note}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="notice">
+        The complete third-party notice file, including checksum sources and installer scaffolding,
+        ships in the app repository: <a
+          href="https://github.com/auxfix/winch/blob/main/THIRD-PARTY-LICENSES.md"
+          >THIRD-PARTY-LICENSES.md</a
+        >.
+      </p>
+    </div>
+  </section>
+</Base>
