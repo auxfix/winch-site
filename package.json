@@ -15,6 +15,7 @@
     "check:links": "node scripts/check-links.mjs",
     "check:html": "html-validate \"dist/**/*.html\"",
     "check:a11y": "node scripts/run-a11y.mjs",
+    "check:live": "node scripts/check-live.mjs",
     "lighthouse": "lhci autorun --config=./lighthouserc.json"
   },
   "dependencies": {
