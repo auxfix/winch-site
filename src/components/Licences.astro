@@ -1,0 +1,64 @@
+---
+/**
+ * The licences page body, shared by /licences/ and /ru/licences/ — the
+ * language comes in as a prop, every string from the i18n dictionary.
+ */
+import Base from '../layouts/Base.astro';
+import licenseText from '../data/LICENSE?raw';
+import { stringsFor, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = stringsFor(lang);
+---
+
+<Base title={t.licences.meta.title} description={t.licences.meta.description} lang={lang}>
+  <section class="hero">
+    <div class="wrap">
+      <span class="badge">{t.licences.badge}</span>
+      <h1>{t.licences.h1}</h1>
+      <p class="one-liner">{t.licences.oneLiner}</p>
+    </div>
+  </section>
+
+  <section id="mit">
+    <div class="wrap">
+      <h2>{t.licences.mitTitle}</h2>
+      <p class="lede" set:html={t.licences.mitLede} />
+      <pre class="licence-text"><code>{licenseText.trim()}</code></pre>
+    </div>
+  </section>
+
+  <section id="third-party">
+    <div class="wrap">
+      <h2>{t.licences.thirdTitle}</h2>
+      <table>
+        <caption>{t.licences.thirdCaption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t.licences.thComponent}</th>
+            <th scope="col">{t.licences.thSource}</th>
+            <th scope="col">{t.licences.thLicence}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            t.licences.rows.map(([name, label, url, note]) => (
+              <tr>
+                <th scope="row">{name}</th>
+                <td>
+                  <a href={url}>{label}</a>
+                </td>
+                <td>{note}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="notice" set:html={t.licences.notice} />
+    </div>
+  </section>
+</Base>

@@ -3,25 +3,39 @@ import '../brand/brand.css';
 import '../styles/global.css';
 import logoUrl from '../brand/logo.svg?url';
 import brand from '../brand/brand.json';
+import { counterpart, LANG_NAMES, LANGS, stringsFor, type Lang } from '../lib/i18n';
 
 interface Props {
   title: string;
   description: string;
+  /** Page language; defaults to 'en'. The /ru/ pages pass 'ru'. */
+  lang?: Lang;
 }
 
-const { title, description } = Astro.props;
+const { title, description, lang = 'en' } = Astro.props;
+const t = stringsFor(lang);
 const base = import.meta.env.BASE_URL;
+// Language-aware prefix for same-language links (nav, footer).
+const pageBase = `${base}${lang === 'ru' ? 'ru/' : ''}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// hreflang alternates: this page's EN and RU counterparts (x-default = EN).
+const alternates = LANGS.map((l) => ({
+  lang: l,
+  href: new URL(counterpart(Astro.url.pathname, l, base), Astro.site),
+}));
+const xDefault = alternates.find((a) => a.lang === 'en')!.href;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={xDefault} />
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -29,20 +43,33 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonical} />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">{t.skip}</a>
     <header class="site-header">
       <div class="wrap">
         <a class="brand" href={base}>
           <img src={logoUrl} width="28" height="28" alt="" />
           <span>{brand.name}</span>
         </a>
-        <nav aria-label="Site">
-          <a href={`${base}#download`}>Download</a>
-          <a href={`${base}#faq`}>FAQ</a>
-          <a href={`${base}cookies-guide/`}>Cookies guide</a>
-          <a href={`${base}licences/`}>Licences</a>
-          <a href="https://github.com/auxfix/winch">Source</a>
+        <nav aria-label={t.nav.aria}>
+          <a href={`${pageBase}#download`}>{t.nav.download}</a>
+          <a href={`${pageBase}#faq`}>{t.nav.faq}</a>
+          <a href={`${pageBase}cookies-guide/`}>{t.nav.cookiesGuide}</a>
+          <a href={`${pageBase}licences/`}>{t.nav.licences}</a>
+          <a href="https://github.com/auxfix/winch">{t.nav.source}</a>
         </nav>
+        <div class="lang-switch" aria-label={t.langSwitchLabel}>
+          {
+            LANGS.map((l) => (
+              <a
+                href={counterpart(Astro.url.pathname, l, base)}
+                hreflang={l}
+                aria-current={l === lang ? 'true' : undefined}
+              >
+                {LANG_NAMES[l]}
+              </a>
+            ))
+          }
+        </div>
       </div>
     </header>
     <main id="main">
@@ -50,15 +77,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </main>
     <footer class="site-footer">
       <div class="wrap">
-        <p>{brand.disclaimer}</p>
+        <p>{t.footer.disclaimer}</p>
         <ul>
-          <li><a href={`${base}licences/`}>Licence (MIT)</a></li>
-          <li><a href={`${base}licences/#third-party`}>Third-party licences</a></li>
-          <li><a href="https://github.com/auxfix/winch">Source</a></li>
-          <li><a href="https://github.com/auxfix/winch-site">This site's source</a></li>
-          <li><a href={brand.issues}>Issue tracker</a></li>
+          <li><a href={`${pageBase}licences/`}>{t.footer.licence}</a></li>
+          <li><a href={`${pageBase}licences/#third-party`}>{t.footer.thirdParty}</a></li>
+          <li><a href="https://github.com/auxfix/winch">{t.footer.source}</a></li>
+          <li><a href="https://github.com/auxfix/winch-site">{t.footer.siteSource}</a></li>
+          <li><a href={brand.issues}>{t.footer.issues}</a></li>
           <li>
-            <a href="https://github.com/yt-dlp/yt-dlp">{brand.attribution}</a>
+            <a href="https://github.com/yt-dlp/yt-dlp">{t.footer.attribution}</a>
           </li>
         </ul>
         <p>{brand.copyright}</p>

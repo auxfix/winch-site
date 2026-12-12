@@ -1,0 +1,281 @@
+---
+/**
+ * The home page body, shared by / (en) and /ru/ — the language comes in as a
+ * prop and every string comes from the i18n dictionary (i18n.ts). Release
+ * data (titles, highlights, dates) is shown as published by the manifest.
+ */
+import Base from '../layouts/Base.astro';
+import brand from '../brand/brand.json';
+import Screenshot from './Screenshot.astro';
+import fallback from '../../data/releases.fallback.json';
+import {
+  formatDate,
+  formatBytes,
+  groupByOS,
+  latestRelease,
+  loadReleases,
+  OS_LABELS,
+  verifyAssets,
+  type OSName,
+} from '../lib/releases';
+import { fill, stringsFor, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = stringsFor(lang);
+const ru = lang === 'ru' ? 'ru-RU' : 'en-GB';
+
+// Build-time data (W-6, W-7): manifest → GitHub API → committed fallback;
+// every asset URL is verified to answer, dead links are dropped with a warning.
+const manifest = await loadReleases({ fallback });
+const latest = latestRelease(manifest);
+const verified = await verifyAssets(latest.assets);
+const byOS = groupByOS(verified);
+const base = import.meta.env.BASE_URL;
+// Language-aware page prefix for cross-page links (cookies guide).
+const pageBase = `${base}${lang === 'ru' ? 'ru/' : ''}`;
+
+// Requirements are UI copy, so the dictionary owns them; its EN values are
+// verbatim the manifest's requirement strings for v0.1.0.
+const requirementFor = (os: OSName) => t.home.requirementsFor[os];
+
+// Data for the tiny OS-detect script (the only JavaScript on this page, W-2):
+// build-time JSON, no runtime calls.
+const dlData: Record<string, { url: string; label: string; name: string }> = {};
+for (const os of Object.keys(byOS) as OSName[]) {
+  const a = byOS[os][0];
+  if (a) dlData[os] = { url: a.url, label: OS_LABELS[os], name: a.name };
+}
+
+const PLATFORM_CHIPS: [string, string][] = [
+  ['YouTube', '#youtube'],
+  ['Instagram', '#instagram'],
+  ['VK', '#vk'],
+  ['Rutube', '#rutube'],
+  [t.home.otherPlatforms, '#other'],
+];
+
+const changelog = manifest.releases.slice(0, 5);
+---
+
+<Base title={t.home.meta.title} description={t.home.meta.description} lang={lang}>
+  <section class="hero">
+    <div class="wrap">
+      <span class="badge">{brand.name}</span>
+      <h1>{t.home.heroTagline}</h1>
+      <p class="one-liner">{t.home.heroOneLiner}</p>
+      <div class="hero-actions">
+        <a id="dl-primary" class="btn" href="#download">{t.home.downloadBtn}</a>
+        <a class="btn btn-ghost" href="#download">{t.home.allDownloads}</a>
+      </div>
+      <p class="req" set:html={fill(t.home.freeLine, { version: latest.version })} />
+      <div class="hero-shot">
+        <div class="shot">
+          <Screenshot name="download" alt={t.home.heroAlt} eager />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <h2>{t.home.downloadsTitle}</h2>
+      <p
+        class="lede"
+        set:html={fill(t.home.downloadsLede, {
+          version: latest.version,
+          date: formatDate(latest.publishedAt, ru),
+          notes: latest.notesUrl,
+        })}
+      />
+
+      {
+        (Object.keys(byOS) as OSName[]).map((os) => {
+          const assets = byOS[os];
+          return (
+            <div class="os-block" data-os-card={os}>
+              <h3>
+                {OS_LABELS[os]}{' '}
+                {assets.length > 0 && (
+                  <span class="badge">{`${assets.length} ${t.home.filesBadge}`}</span>
+                )}
+              </h3>
+              <p class="req">{fill(t.home.requirements, { req: requirementFor(os) })}</p>
+              {assets.length === 0 && (
+                <p
+                  set:html={fill(t.home.noBuildYet, {
+                    os: OS_LABELS[os],
+                    version: latest.version,
+                    notes: latest.notesUrl,
+                  })}
+                />
+              )}
+              {assets.length > 0 && (
+                <>
+                  <table>
+                    <caption>
+                      {fill(t.home.tableCaption, { os: OS_LABELS[os], version: latest.version })}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{t.home.thFile}</th>
+                        <th scope="col">{t.home.thSize}</th>
+                        <th scope="col">{t.home.thSha}</th>
+                        <th scope="col">{t.home.thMirror}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {assets.map((a) => (
+                        <tr>
+                          <td>
+                            <a href={a.url}>{a.name}</a>
+                          </td>
+                          <td>{formatBytes(a.bytes)}</td>
+                          <td>
+                            {a.sha256 ? (
+                              <code class="sha">{a.sha256}</code>
+                            ) : (
+                              <span title={t.home.notPublishedYet}>—</span>
+                            )}
+                          </td>
+                          <td>
+                            {a.mirrors.length > 0 ? (
+                              <a href={a.mirrors[0]}>{t.home.mirrorLink}</a>
+                            ) : (
+                              <span title={t.home.noMirror}>—</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <ol class="install">
+                    {t.home.install[os].map((step) => (
+                      <li set:html={step} />
+                    ))}
+                  </ol>
+                </>
+              )}
+            </div>
+          );
+        })
+      }
+
+      <p class="notice">{t.home.checksumNotice}</p>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>{t.home.featuresTitle}</h2>
+      <p class="lede" set:html={t.home.featuresLede} />
+      <div class="card-grid">
+        <div class="card">
+          <div class="shot">
+            <Screenshot name="history" alt={t.home.card1.alt} />
+          </div>
+          <h3>{t.home.card1.title}</h3>
+          <p>{t.home.card1.body}</p>
+        </div>
+        <div class="card">
+          <h3>{t.home.card2.title}</h3>
+          <p>{t.home.card2.body}</p>
+          <div class="chips">
+            {
+              PLATFORM_CHIPS.map(([label, anchor]) => (
+                <a href={`${pageBase}cookies-guide/${anchor}`}>{label}</a>
+              ))
+            }
+          </div>
+        </div>
+        <div class="card">
+          <div class="shot">
+            <Screenshot name="settings" alt={t.home.card3.alt} />
+          </div>
+          <h3>{t.home.card3.title}</h3>
+          <p>{t.home.card3.body}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cookies">
+    <div class="wrap">
+      <h2>{t.home.cookiesTitle}</h2>
+      <p class="lede" set:html={t.home.cookiesLede} />
+      <p>
+        <a class="btn btn-ghost" href={`${pageBase}cookies-guide/`}>{t.home.cookiesBtn}</a>
+      </p>
+      <p class="notice">{t.home.cookiesNotice}</p>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <div class="wrap">
+      <h2>{t.home.faqTitle}</h2>
+      {
+        t.home.faq.map(([q, a]) => (
+          <>
+            <h3>{q}</h3>
+            <p set:html={a} />
+          </>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="changelog">
+    <div class="wrap">
+      <h2>{t.home.changelogTitle}</h2>
+      <p class="lede">{fill(t.home.changelogLede, { n: String(changelog.length) })}</p>
+      {
+        changelog.map((r) => (
+          <div class="release">
+            <h3>
+              {r.title} {r.prerelease && <span class="badge">{t.home.preRelease}</span>}{' '}
+              <span class="date">— {formatDate(r.publishedAt, ru)}</span>
+            </h3>
+            <ul>
+              {r.highlights.map((h) => (
+                <li>{h}</li>
+              ))}
+            </ul>
+            <p>
+              <a href={r.notesUrl}>{t.home.notesOnGithub}</a>
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Build-time download data for the OS-detect script; no runtime fetches (W-2). -->
+  <script type="application/json" id="dl-data" set:html={JSON.stringify(dlData)} />
+  <script is:inline define:vars={{ dlPrefix: t.home.downloadForPrefix }}>
+    // Picks the primary Download button per visitor system (W-2). Progressive
+    // enhancement: without JS the button simply jumps to the downloads section.
+    (function () {
+      try {
+        var el = document.getElementById('dl-data');
+        var btn = document.getElementById('dl-primary');
+        if (!el || !btn) return;
+        var data = JSON.parse(el.textContent || '{}');
+        var ua = navigator.userAgent;
+        var os = /Win/i.test(ua) ? 'windows' : /Mac|iPhone|iPad/i.test(ua) ? 'macos' : 'linux';
+        var pick = data[os];
+        if (pick) {
+          btn.setAttribute('href', pick.url);
+          btn.setAttribute('rel', 'noopener');
+          btn.textContent = dlPrefix + ' ' + pick.label;
+          var card = document.querySelector('[data-os-card="' + os + '"]');
+          if (card) card.setAttribute('data-primary', '');
+        }
+      } catch (e) {
+        /* stay on the default button */
+      }
+    })();
+  </script>
+</Base>
