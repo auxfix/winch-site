@@ -1,0 +1,70 @@
+---
+/**
+ * The cookies guide body, shared by /cookies-guide/ and /ru/cookies-guide/ —
+ * the language comes in as a prop, every string from the i18n dictionary.
+ */
+import Base from '../layouts/Base.astro';
+import { fill, stringsFor, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = stringsFor(lang);
+---
+
+<Base title={t.cookies.meta.title} description={t.cookies.meta.description} lang={lang}>
+  <section class="hero">
+    <div class="wrap">
+      <span class="badge">{t.cookies.badge}</span>
+      <h1>{t.cookies.h1}</h1>
+      <p class="one-liner" set:html={t.cookies.oneLiner} />
+      <p>
+        {
+          t.cookies.toc.map((label, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a href={`#${t.cookies.sections[i]?.id}`}>{label}</a>
+            </>
+          ))
+        }
+      </p>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>{t.cookies.howTitle}</h2>
+      {
+        t.cookies.browsers.map(([browser, steps]) => (
+          <>
+            <h3>{browser}</h3>
+            <ol class="install">
+              {steps.map((s) => (
+                <li set:html={s} />
+              ))}
+            </ol>
+          </>
+        ))
+      }
+      <p class="notice" set:html={t.cookies.chromeNotice} />
+      <p class="notice">{t.cookies.incognitoNotice}</p>
+    </div>
+  </section>
+
+  {
+    t.cookies.sections.map((s) => (
+      <section id={s.id}>
+        <div class="wrap">
+          <h2>
+            {s.platform} <span class="badge">#{s.id}</span>
+          </h2>
+          <p class="lede">{s.needsCookies}</p>
+          <p set:html={fill(t.cookies.sectionBody, { platform: s.platform.toLowerCase() })} />
+          {s.extra && <p class="notice">{s.extra}</p>}
+        </div>
+      </section>
+    ))
+  }
+</Base>

@@ -132,6 +132,30 @@ a:hover {
   text-decoration: underline;
 }
 
+/* The EN/RU switcher sits after the nav links (W-* i18n). */
+.lang-switch {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.lang-switch a {
+  text-decoration: none;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+}
+
+.lang-switch a:hover {
+  color: var(--text);
+}
+
+.lang-switch a[aria-current] {
+  color: var(--text);
+  border-color: var(--text-muted);
+}
+
 .site-footer {
   border-top: 1px solid var(--border);
   margin-top: 4rem;

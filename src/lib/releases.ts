@@ -361,11 +361,12 @@ export function formatBytes(bytes: number): string {
   return mb >= 100 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
 }
 
-/** "2026-12-09T16:54:20Z" → "9 December 2026" (UTC). */
-export function formatDate(iso: string): string {
+/** "2026-12-09T16:54:20Z" → "9 December 2026" (UTC); pass a locale for the
+ * translated pages (the RU site uses "ru-RU"). */
+export function formatDate(iso: string, locale = 'en-GB'): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString('en-GB', {
+  return d.toLocaleDateString(locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',

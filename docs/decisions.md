@@ -48,3 +48,13 @@ These are made and closed; re-open them via an issue, not silently.
 10. **Lighthouse:** Accessibility / Best Practices / SEO must score 1.0 and
     block; Performance is collected and reported but its category assertion
     is off (non-blocking), per the assignment.
+11. **Two languages: EN default, RU mirror under `/ru/` (i18n, 2026-12-12).**
+    All page copy lives in one typed dictionary (`src/lib/i18n.ts`); the three
+    page bodies are shared components parameterized by `lang`, and the pages
+    are thin wrappers. Release data (titles, highlights) is shown as published
+    by the manifest; requirements are UI copy and follow the page language.
+    The EN strings that mirror `brand.json` (tagline, one-liner, meta title,
+    disclaimer, attribution) are byte-locked to it by `src/lib/i18n.test.ts`,
+    which also enforces key-tree and `{placeholder}` parity between the
+    languages. hreflang alternates (en/ru/x-default) and the header switcher
+    derive from `counterpart()`; pa11y audits all six URLs.

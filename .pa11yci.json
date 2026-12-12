@@ -10,6 +10,9 @@
   "urls": [
     "http://localhost:4321/winch-site/",
     "http://localhost:4321/winch-site/cookies-guide/",
-    "http://localhost:4321/winch-site/licences/"
+    "http://localhost:4321/winch-site/licences/",
+    "http://localhost:4321/winch-site/ru/",
+    "http://localhost:4321/winch-site/ru/cookies-guide/",
+    "http://localhost:4321/winch-site/ru/licences/"
   ]
 }
