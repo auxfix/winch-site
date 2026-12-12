@@ -31,6 +31,36 @@ export function fill(s: string, vars: Record<string, string>): string {
   return s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 }
 
+/** A counted string in its three Slavic plural forms: one / few (2–4) / many. */
+export type PluralForms = [string, string, string];
+
+/** Picks the plural form for a count: 1 → 0, 2–4 (not 12–14) → 1, else 2. */
+export function pluralForm(n: number): 0 | 1 | 2 {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 0;
+  if (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) return 1;
+  return 2;
+}
+
+/**
+ * Russian translations of the changelog entries (title + highlights), keyed by
+ * release tag. The manifest carries them in English only; a release missing
+ * here simply shows the manifest's own text until an entry is added.
+ */
+export const RELEASES_RU: Record<string, { title: string; highlights: string[] }> = {
+  'v0.1.0': {
+    title: 'Winch v0.1.0: первый стабильный релиз',
+    highlights: [
+      'Очередь загрузок: добавляйте много ссылок, ставьте на паузу, продолжайте и повторяйте — очередь не теряется даже после перезапуска программы',
+      'Предпросмотр ссылки: название, канал и превью видны ещё до скачивания',
+      'YouTube, Instagram, VK и Rutube распознаются по ссылке, а ошибки объясняются по-человечески — с подсказкой, что делать',
+      'История с поиском: открывайте файл, показывайте его в папке, скачивайте заново или отправляйте в корзину',
+      'Шесть готовых пресетов, шаблоны имён файлов, поддержка прокси — и сразу для Linux, Windows и macOS',
+    ],
+  },
+};
+
 export interface Strings {
   skip: string;
   langSwitchLabel: string;
@@ -63,7 +93,7 @@ export interface Strings {
     heroAlt: string;
     downloadsTitle: string;
     downloadsLede: string;
-    filesBadge: string;
+    filesBadge: PluralForms;
     requirements: string;
     requirementsFor: Record<'linux' | 'windows' | 'macos', string>;
     install: Record<'linux' | 'windows' | 'macos', string[]>;
@@ -90,7 +120,7 @@ export interface Strings {
     faqTitle: string;
     faq: [string, string][];
     changelogTitle: string;
-    changelogLede: string;
+    changelogLede: PluralForms;
     preRelease: string;
     notesOnGithub: string;
     downloadForPrefix: string;
@@ -106,7 +136,8 @@ export interface Strings {
     chromeNotice: string;
     incognitoNotice: string;
     sectionBody: string;
-    sections: { id: string; platform: string; needsCookies: string; extra?: string }[];
+    /** `row` is the label in the app's (English) Authorization list. */
+    sections: { id: string; platform: string; row: string; needsCookies: string; extra?: string }[];
   };
   licences: {
     meta: { title: string; description: string };
@@ -162,7 +193,7 @@ const en: Strings = {
     downloadsTitle: 'Downloads',
     downloadsLede:
       'Version <strong>{version}</strong>, published {date}. Sizes and checksums come straight from the release manifest; every link on this page was checked while the site was built. The release notes live on <a href="{notes}">GitHub</a>.',
-    filesBadge: 'file(s)',
+    filesBadge: ['{n} file', '{n} files', '{n} files'],
     requirements: 'Requirements: {req}',
     requirementsFor: {
       linux: '64-bit glibc-based Linux (Debian/Ubuntu, Fedora, Arch …)',
@@ -240,7 +271,11 @@ const en: Strings = {
       ],
     ],
     changelogTitle: 'Changelog',
-    changelogLede: 'The last {n} release(s), straight from the release manifest.',
+    changelogLede: [
+      'The latest release, straight from the release manifest.',
+      'The last {n} releases, straight from the release manifest.',
+      'The last {n} releases, straight from the release manifest.',
+    ],
     preRelease: 'pre-release',
     notesOnGithub: 'Release notes on GitHub',
     downloadForPrefix: 'Download for',
@@ -289,10 +324,11 @@ const en: Strings = {
     incognitoNotice:
       'Incognito and private windows: extensions usually do not run there (Chrome and Edge need "Allow in Incognito" per extension), and their cookies disappear the moment the window closes — export before you close it, or use a normal window.',
     sectionBody:
-      'Export a cookies.txt from the browser you actually use the platform with (see <a href="#how">the steps above</a>), then choose it in Winch\u2019s settings under authorization for {platform}. One file is enough; re-export it when the session expires.',
+      'Export a cookies.txt from the browser you actually use the platform with (see <a href="#how">the steps above</a>), then choose it in Winch: <strong>Settings → Authorization → {platform}</strong>. One file is enough; re-export it when the session expires.',
     sections: [
       {
         id: 'youtube',
+        row: 'YouTube',
         platform: 'YouTube',
         needsCookies:
           'Public videos and playlists need no cookies at all. Members-only or age-restricted videos do.',
@@ -301,6 +337,7 @@ const en: Strings = {
       },
       {
         id: 'instagram',
+        row: 'Instagram',
         platform: 'Instagram',
         needsCookies:
           'Instagram only serves posts to a logged-in visitor, so a cookies.txt is required for almost everything.',
@@ -309,18 +346,21 @@ const en: Strings = {
       },
       {
         id: 'vk',
+        row: 'VK',
         platform: 'VK',
         needsCookies:
           'Public clips often work without cookies; private or age-gated ones need a logged-in cookies.txt.',
       },
       {
         id: 'rutube',
+        row: 'Rutube',
         platform: 'Rutube',
         needsCookies:
           'Most Rutube content is public. A cookies.txt helps when a video is restricted or the site asks you to sign in.',
       },
       {
         id: 'other',
+        row: 'Other site',
         platform: 'Other sites',
         needsCookies:
           'Winch downloads from every site yt-dlp supports; the same recipe applies wherever a site needs a login.',
@@ -374,12 +414,12 @@ const en: Strings = {
 
 const ru: Strings = {
   skip: 'Перейти к содержимому',
-  langSwitchLabel: 'Язык сайта',
+  langSwitchLabel: 'Язык',
   nav: {
-    aria: 'Навигация по сайту',
+    aria: 'Основная навигация',
     download: 'Скачать',
     faq: 'Вопросы и ответы',
-    cookiesGuide: 'Гайд по cookies',
+    cookiesGuide: 'Инструкция по cookies',
     licences: 'Лицензии',
     source: 'Исходный код',
   },
@@ -387,192 +427,201 @@ const ru: Strings = {
     licence: 'Лицензия (MIT)',
     thirdParty: 'Лицензии сторонних компонентов',
     source: 'Исходный код',
-    siteSource: 'Исходный код этого сайта',
-    issues: 'Трекер задач',
-    disclaimer: 'Не связано с YouTube, Instagram, Meta, VK или Rutube и не одобрено ими.',
+    siteSource: 'Исходный код сайта',
+    issues: 'Сообщить о проблеме',
+    disclaimer: 'Проект Winch не связан с YouTube, Instagram, Meta, VK и Rutube и не одобрён ими.',
     attribution: 'Работает на yt-dlp',
   },
   home: {
     meta: {
-      title: 'Winch — Скачивай видео. Оставляй себе.',
+      title: 'Winch — скачивайте видео и музыку на компьютер',
       description:
-        'Небольшое настольное приложение вокруг yt-dlp: вставьте ссылку с YouTube, Instagram, VK, Rutube или любого другого поддерживаемого сайта — и получите mp3 или видео на свой диск.',
+        'Бесплатная программа для Windows, macOS и Linux: вставьте ссылку с YouTube, Instagram, VK, Rutube или почти любого другого сайта — и видео или mp3 сохранится на ваш компьютер.',
     },
-    heroTagline: 'Скачивай видео. Оставляй себе.',
+    heroTagline: 'Скачанное — ваше.',
     heroOneLiner:
-      'Настольный загрузчик для YouTube, Instagram, VK и Rutube — и любого другого сайта, который поддерживает yt-dlp. Одна ссылка на входе — файл на вашем диске.',
+      'Winch скачивает видео и музыку с YouTube, Instagram, VK, Rutube и сотен других сайтов. Вставили ссылку — получили файл. Для Windows, macOS и Linux.',
     downloadBtn: 'Скачать',
     allDownloads: 'Все загрузки',
     freeLine:
-      'Бесплатно · лицензия MIT · Windows, macOS и Linux · <code id="dl-version">{version}</code> — последний релиз',
-    heroAlt: 'Окно загрузки Winch: поле ссылки, выбор формата и кнопка скачивания.',
-    downloadsTitle: 'Загрузки',
+      'Бесплатно, с открытым исходным кодом · Windows, macOS и Linux · актуальная версия — <code id="dl-version">{version}</code>',
+    heroAlt: 'Окно Winch: поле для ссылки, выбор формата и кнопка «Скачать».',
+    downloadsTitle: 'Скачать Winch',
     downloadsLede:
-      'Версия <strong>{version}</strong>, опубликована {date}. Размеры и контрольные суммы берутся прямо из манифеста релиза; каждая ссылка на этой странице была проверена при сборке сайта. Заметки к релизу — на <a href="{notes}">GitHub</a>.',
-    filesBadge: 'шт.',
+      'Текущая версия — <strong>{version}</strong>, вышла {date}. Размеры и контрольные суммы взяты прямо из данных релиза, а каждую ссылку на этой странице мы проверяем при сборке сайта. Подробности о версии — на <a href="{notes}">GitHub</a>.',
+    filesBadge: ['{n} файл', '{n} файла', '{n} файлов'],
     requirements: 'Системные требования: {req}',
     requirementsFor: {
-      linux: '64-битный Linux на glibc (Debian/Ubuntu, Fedora, Arch и другие)',
-      windows: '64-битная Windows 10 или новее',
+      linux: '64-битный Linux (Debian, Ubuntu, Fedora, Arch и другие)',
+      windows: 'Windows 10 или новее (64 бита)',
       macos: 'macOS 12 или новее (Apple Silicon и Intel)',
     },
     install: {
       linux: [
-        'AppImage: сделайте файл исполняемым — <code>chmod +x winch_*.AppImage</code> — и запустите двойным кликом или из терминала. Установка не требуется.',
-        '.deb (Debian/Ubuntu и производные): <code>sudo apt install ./winch_*.deb</code>',
+        'AppImage не требует установки: разрешите запуск командой <code>chmod +x winch_*.AppImage</code> и откройте файл двойным щелчком или из терминала.',
+        'Для Debian, Ubuntu и родственных систем есть пакет .deb: <code>sudo apt install ./winch_*.deb</code>',
       ],
       windows: [
-        'Запустите установщик и следуйте шагам мастера.',
-        'Для неподписанных сборок Windows SmartScreen показывает «Windows protected your PC»: выберите <strong>More info → Run anyway</strong>.',
+        'Запустите установщик и следуйте подсказкам.',
+        'Сборка не подписана, поэтому Windows SmartScreen покажет окно «Windows защитила ваш компьютер». Нажмите <strong>Подробнее → Выполнить в любом случае</strong> (в английской версии — <strong>More info → Run anyway</strong>).',
       ],
       macos: [
-        'Откройте .dmg и перетащите Winch в «Программы».',
-        'Первый запуск: правый клик по приложению → <strong>Открыть</strong> → Открыть (сборка неподписана).',
-        'Если Gatekeeper всё равно отказывает: <code>xattr -cr /Applications/Winch.app</code> и откройте приложение снова.',
+        'Откройте файл .dmg и перетащите Winch в папку «Программы».',
+        'При первом запуске щёлкните по приложению правой кнопкой и выберите <strong>Открыть</strong>, а затем ещё раз «Открыть» — так macOS пропускает неподписанные программы.',
+        'Если macOS всё равно не запускает Winch, выполните в Терминале <code>xattr -cr /Applications/Winch.app</code> и откройте приложение снова.',
       ],
     },
     noBuildYet:
-      'Сборки для {os} в версии {version} пока нет — что именно опубликовано, смотрите на <a href="{notes}">странице релиза</a>.',
-    tableCaption: 'Файлы {os} для Winch {version}',
+      'Для {os} в версии {version} сборки пока нет — что уже вышло, смотрите на <a href="{notes}">странице релиза</a>.',
+    tableCaption: 'Файлы Winch {version} для {os}',
     thFile: 'Файл',
     thSize: 'Размер',
     thSha: 'SHA-256',
     thMirror: 'Зеркало',
-    notPublishedYet: 'пока не опубликовано',
+    notPublishedYet: 'контрольная сумма ещё не опубликована',
     mirrorLink: 'зеркало',
-    noMirror: 'зеркала для этого релиза нет',
+    noMirror: 'зеркала пока нет',
     checksumNotice:
-      'Контрольные суммы SHA-256 появляются здесь начиная с первого релиза, опубликовавшего манифест загрузок (с v0.1.0). До тех пор источник истины — страница релиза на GitHub.',
-    featuresTitle: 'Возможности и платформы',
+      'Контрольные суммы SHA-256 на этой странице взяты из манифеста релиза — он публикуется начиная с v0.1.0. Если суммы вдруг нет, сверяйтесь со страницей релиза на GitHub.',
+    featuresTitle: 'Что умеет Winch',
     featuresLede:
-      'Winch — настольное приложение вокруг <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>: вставил ссылку, выбрал формат, получил файл. Настраивать ничего не нужно, устанавливать тоже — движок едет внутри приложения.',
-    otherPlatforms: 'Все остальные сайты, которые поддерживает yt-dlp',
+      'Winch работает как настоящая лебёдка: цепляется за ссылку и тянет видео на ваш диск. Внутри — проверенный движок <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>, снаружи — простой интерфейс. Вставьте ссылку, выберите формат — и файл готов. Ничего настраивать и доустанавливать не нужно.',
+    otherPlatforms: 'Все остальные сайты из списка yt-dlp',
     card1: {
-      title: 'Вставил ссылку — получил файл',
-      body: 'Аудио в mp3 или видео до 1080p, с именем, каким вы хотите, и в папке, которую вы выбрали. Очередь не даёт застревать большим пакетам ссылок.',
-      alt: 'Вкладка истории со списком ранее скачанных видео.',
+      title: 'Вставили ссылку — получили файл',
+      body: 'MP3 или видео в разрешении до 1080p. Имя файла и папку выбираете вы, а длинный список ссылок можно отдать очереди — Winch скачает всё по порядку.',
+      alt: 'Вкладка «История» со списком скачанных видео.',
     },
     card2: {
-      title: 'YouTube, Instagram, VK, Rutube — на первом месте',
-      body: 'Эти четыре платформы — первого класса: предпросмотр ссылки, форматы, подсказки по каждой из них и сообщения об ошибках, которые говорят, что именно сломалось. А под капотом работает и любой другой сайт, который поддерживает yt-dlp.',
+      title: 'YouTube, Instagram, VK и Rutube — как родные',
+      body: 'Winch узнаёт эти сайты по одной ссылке, показывает превью ещё до скачивания и объясняет по-человечески, что пошло не так и как это исправить. А ещё через него качаются все остальные сайты из списка yt-dlp.',
     },
     card3: {
-      title: 'Закрытый контент через cookies',
-      body: 'Платформам, которые показывают контент только залогиненным, передайте файл cookies.txt, экспортированный из вашего браузера, — Chrome, Firefox или Edge. Путь к нему хранится локально; сам файл не покидает ваш компьютер.',
-      alt: 'Вкладка настроек: папки, шаблон имени и тема.',
+      title: 'Закрытые видео — через cookies',
+      body: 'Если сайт показывает видео только после входа в аккаунт, Winch воспользуется cookies вашего браузера — Chrome, Firefox или Edge. Файл cookies никуда не отправляется и остаётся на вашем компьютере.',
+      alt: 'Вкладка «Настройки»: папки, шаблон имени файла и тема.',
     },
-    cookiesTitle: 'Как получить cookies',
+    cookiesTitle: 'Откуда взять cookies',
     cookiesLede:
-      'Некоторые платформы (Instagram — самый частый случай) показывают посты только залогиненным. Экспортируйте <code>cookies.txt</code> из своего браузера, укажите его в Winch один раз — и скачивания работают от вашего имени. Это займёт около двух минут.',
-    cookiesBtn: 'Открыть гайд по cookies',
+      'Некоторые сайты — чаще всего Instagram — отдают видео только зарегистрированным пользователям. Экспортируйте cookies.txt из своего браузера и один раз укажите файл в Winch: дальше всё скачается само. Займёт минуты две.',
+    cookiesBtn: 'Читать инструкцию',
     cookiesNotice:
-      'Обращайтесь с cookies.txt как с паролем: кто держит файл, тот может пользоваться вашей сессией. Экспортируйте его в приватную папку и никому не передавайте.',
+      'С файлом cookies.txt обращайтесь как с паролем: у кого он есть, тот может заходить на сайт от вашего имени. Храните его в надёжном месте и никому не пересылайте.',
     faqTitle: 'Вопросы и ответы',
     faq: [
       [
-        'Winch бесплатный?',
-        'Да. Winch — бесплатный open source под лицензией MIT: без рекламы, без аккаунтов и без того, за что нужно платить. В его основе <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> — тоже свободное ПО.',
+        'Winch правда бесплатный?',
+        'Да, и полностью. Winch — программа с открытым исходным кодом под лицензией MIT: без рекламы, без регистрации и без платных функций. В основе — <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>: он тоже бесплатный и с открытым кодом.',
       ],
       [
-        'Почему Instagram просит cookies?',
-        'Instagram показывает посты только тем, кто вошёл в аккаунт. У Winch нет собственного аккаунта, поэтому он берёт вашу сессию: один раз экспортируйте cookies.txt из браузера — и скачивания выглядят как ваши обычные визиты. Пошагово это описано в гайде по cookies.',
+        'Зачем Instagram cookies?',
+        'Instagram показывает посты только тем, кто вошёл в аккаунт. Собственного аккаунта у Winch нет, поэтому он пользуется вашим: один раз сохраните cookies из браузера — и сайт воспринимает скачивание так, будто это вы зашли сами. Как это сделать, пошагово описано в инструкции.',
       ],
       [
-        'Он снимает DRM или обходит платный доступ?',
-        'Нет. Winch скачивает только то, что ваш браузер и так может показать вам как вам, — и ничего больше. Потоки с защитой DRM и контент за логином, которого у вас нет, недоступны — так задумано.',
+        'Winch снимает DRM или обходит платные подписки?',
+        'Нет. Winch скачивает только то, что вы и так можете посмотреть в браузере, — и ничего сверх этого. Видео с защитой DRM или по подписке, которой у вас нет, скачать не получится. Так и задумано.',
       ],
       [
-        'Winch что-то собирает или куда-то отправляет?',
-        'Нет. В Winch нет телеметрии, аналитики и «звонков домой» при обновлениях. Единственный сетевой трафик — к сайту, с которого вы скачиваете (и больше никуда).',
+        'Winch следит за мной или отправляет куда-то мои данные?',
+        'Нет. В Winch нет ни телеметрии, ни аналитики, и даже обновления не «звонят домой». Единственное, к чему программа обращается в сети, — сайт, с которого вы скачиваете видео.',
       ],
     ],
     changelogTitle: 'Что нового',
-    changelogLede: 'Последние {n} релизов — прямо из манифеста релизов.',
-    preRelease: 'предрелиз',
-    notesOnGithub: 'Заметки к релизу на GitHub',
+    changelogLede: [
+      'Последний релиз Winch.',
+      'Последние {n} релиза Winch.',
+      'Последние {n} релизов Winch.',
+    ],
+    preRelease: 'предварительная версия',
+    notesOnGithub: 'Полный список изменений — на GitHub',
     downloadForPrefix: 'Скачать для',
   },
   cookies: {
     meta: {
-      title: 'Гайд по cookies — Winch',
+      title: 'Инструкция по cookies — Winch',
       description:
-        'Как экспортировать cookies.txt для Winch из Chrome, Firefox и Edge — по платформам: YouTube, Instagram, VK, Rutube и все остальные.',
+        'Как сохранить cookies.txt для Winch из Chrome, Firefox и Edge — для YouTube, Instagram, VK, Rutube и любых других сайтов.',
     },
-    badge: 'Гайд',
-    h1: 'Cookies для скачивания из-под логина',
+    badge: 'Инструкция',
+    h1: 'Cookies для закрытого контента',
     oneLiner:
-      'Некоторые платформы показывают контент только залогиненным. Winch никогда не просит ваш пароль — вы даёте ему <code>cookies.txt</code>, экспортированный из вашего собственного браузера, и скачивания выглядят как ваши обычные визиты.',
+      'Некоторые сайты отдают видео только тем, кто вошёл в аккаунт. Winch не спрашивает у вас пароль: достаточно файла <code>cookies.txt</code> из вашего браузера — и скачивание выглядит для сайта как обычный визит. Интерфейс Winch пока только на английском, поэтому пункты меню ниже названы так, как они выглядят в программе.',
     toc: ['YouTube', 'Instagram', 'VK', 'Rutube', 'Другие сайты'],
-    howTitle: 'Экспорт cookies.txt: Chrome, Firefox, Edge',
+    howTitle: 'Как сохранить cookies.txt в Chrome, Firefox и Edge',
     browsers: [
       [
-        'Chrome (и любой браузер на Chromium)',
+        'Chrome (и другие браузеры на Chromium)',
         [
-          'Установите расширение, которое экспортирует cookies в формате Netscape, — например «Get cookies.txt LOCALLY» из Chrome Web Store.',
-          'Откройте платформу во вкладке, где вы залогинены.',
-          'Нажмите на расширение и экспортируйте cookies только для этого сайта.',
-          'Сохраните файл в приватном месте, например ~/.config/winch/cookies.txt (Windows: %APPDATA%\\winch\\cookies.txt).',
+          'Поставьте расширение, которое сохраняет cookies в формате Netscape, — например, Get cookies.txt LOCALLY из Chrome Web Store.',
+          'Откройте нужный сайт и войдите в свой аккаунт.',
+          'Нажмите на значок расширения и сохраните cookies только для этого сайта.',
+          'Сохраните файл в надёжное место, например ~/.config/winch/cookies.txt (в Windows — %APPDATA%\\winch\\cookies.txt).',
         ],
       ],
       [
         'Firefox',
         [
-          'Установите дополнение «cookies.txt» с addons.mozilla.org.',
-          'Откройте платформу, будучи залогиненным, и нажмите кнопку дополнения на панели инструментов.',
-          'Экспортируйте в формате Netscape и сохраните файл в приватную папку.',
+          'Установите дополнение cookies.txt с сайта addons.mozilla.org.',
+          'Откройте нужный сайт, войдите в аккаунт и нажмите кнопку дополнения на панели инструментов.',
+          'Сохраните cookies в формате Netscape в надёжную папку.',
         ],
       ],
       [
         'Edge',
         [
-          'Edge использует тот же магазин расширений, что и Chrome: установите «Get cookies.txt LOCALLY» из магазина Microsoft Edge Add-ons.',
-          'Откройте платформу, будучи залогиненным, и экспортируйте cookies этого сайта.',
-          'Сохраните файл в приватном месте.',
+          'В Edge тот же магазин расширений, что и в Chrome: установите Get cookies.txt LOCALLY из Microsoft Edge Add-ons.',
+          'Откройте нужный сайт, войдите в аккаунт и сохраните cookies этого сайта.',
+          'Сохраните файл в надёжное место.',
         ],
       ],
     ],
     chromeNotice:
-      'В Chrome укажите приложению путь к экспортированному файлу (Настройки → авторизация) — более новый путь <code>--cookies-from-browser chrome</code> может не сработать, пока Chrome запущен в Windows: Chrome блокирует свою базу cookies, пока браузер открыт. Закройте Chrome или используйте экспортированный файл.',
+      'Пользователям Chrome: укажите в Winch путь к сохранённому файлу (Settings → Authorization). Читать cookies прямо из браузера (в yt-dlp это <code>--cookies-from-browser chrome</code>) Winch тоже умеет, но в Windows это не сработает, пока Chrome открыт: браузер блокирует свою базу cookies. Либо закройте Chrome перед скачиванием, либо используйте файл.',
     incognitoNotice:
-      'Инкогнито и приватные окна: расширения там обычно не работают (в Chrome и Edge нужно разрешить каждый расширению «Использовать в режиме инкогнито»), а их cookies исчезают в момент закрытия окна — экспортируйте до закрытия или работайте в обычном окне.',
+      'Режим инкогнито и приватные окна не подходят: расширения там по умолчанию отключены (в Chrome и Edge каждое нужно разрешить отдельно), а cookies исчезают, как только окно закрывается. Экспортируйте cookies из обычного окна.',
     sectionBody:
-      'Экспортируйте cookies.txt из браузера, которым вы реально пользуетесь с этой платформой (см. <a href="#how">шаги выше</a>), затем выберите файл в настройках Winch, в разделе авторизации для {platform}. Одного файла достаточно; когда сессия истечёт — экспортируйте заново.',
+      'Сохраните cookies.txt из браузера, в котором вы обычно заходите на этот сайт (как это сделать — см. <a href="#how">выше</a>), и укажите файл в Winch: <strong>Settings → Authorization → {platform}</strong>. Одного файла хватит надолго; если сессия слетела, просто сохраните его заново.',
     sections: [
       {
         id: 'youtube',
+        row: 'YouTube',
         platform: 'YouTube',
         needsCookies:
-          'Публичным видео и плейлистам cookies не нужны вовсе. А вот видео «только для участников» или с возрастным ограничением — нужны.',
+          'Для обычных видео и плейлистов cookies не нужны. А вот для видео «только для участников канала» или с возрастным ограничением — пригодятся.',
         extra:
-          'Если yt-dlp пишет «Sign in to confirm you are not a bot», cookies.txt из обычной сессии браузера обычно решает проблему.',
+          'Если YouTube отвечает «Sign in to confirm you are not a bot», cookies из обычной сессии браузера обычно решают проблему.',
       },
       {
         id: 'instagram',
+        row: 'Instagram',
         platform: 'Instagram',
         needsCookies:
-          'Instagram показывает посты только залогиненным, поэтому cookies.txt нужен почти для всего.',
+          'Instagram показывает посты только вошедшим в аккаунт, поэтому cookies здесь нужны почти всегда.',
         extra:
-          'Экспортируйте cookies, будучи залогиненным в тот аккаунт, который видит нужные посты. Если вы часто входите с двухфакторной аутентификацией, экспортируйте сразу после свежего входа.',
+          'Сохраняйте cookies из того аккаунта, которому видны нужные посты. Если пользуетесь двухфакторной защитой, сохраните файл сразу после нового входа.',
       },
       {
         id: 'vk',
+        row: 'VK',
         platform: 'VK',
         needsCookies:
-          'Публичные клипы часто работают без cookies; приватным или с возрастным ограничением нужен cookies.txt из-под логина.',
+          'Публичные ролики обычно скачиваются и без cookies. Для закрытых или видео с возрастным ограничением понадобится cookies.txt из вашего аккаунта.',
       },
       {
         id: 'rutube',
+        row: 'Rutube',
         platform: 'Rutube',
         needsCookies:
-          'Большая часть контента Rutube публична. cookies.txt помогает, когда видео ограничено или сайт просит войти.',
+          'Почти всё на Rutube доступно без входа. Cookies пригодятся, если видео ограничено в доступе или сайт просит войти в аккаунт.',
       },
       {
         id: 'other',
+        row: 'Other site',
         platform: 'Другие сайты',
         needsCookies:
-          'Winch скачивает со всех сайтов, которые поддерживает yt-dlp; тот же рецепт работает везде, где сайту нужен логин.',
+          'Winch скачивает со всех сайтов, которые поддерживает yt-dlp. Где нужен вход в аккаунт, работает та же схема с cookies.',
         extra:
-          'Список поддерживаемых сайтов: авторитетный список ведёт проект yt-dlp — github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md.',
+          'Полный список сайтов ведёт сам проект yt-dlp: github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md.',
       },
     ],
   },
@@ -580,17 +629,16 @@ const ru: Strings = {
     meta: {
       title: 'Лицензии — Winch',
       description:
-        'Winch — свободное ПО под лицензией MIT; входящие в комплект yt-dlp, FFmpeg и deno несут собственные лицензии. Полные тексты и ссылки на исходники.',
+        'Winch — свободная программа под лицензией MIT. В комплект входят yt-dlp, FFmpeg и deno, у них свои лицензии: здесь полные тексты и ссылки на исходный код.',
     },
-    badge: 'Лицензии',
+    badge: 'Правовая информация',
     h1: 'Лицензии',
     oneLiner:
-      'Winch — свободное ПО под лицензией MIT. Он запускает yt-dlp и поставляемые сборки FFmpeg отдельными процессами — у них свои лицензии, перечисленные ниже.',
-    mitTitle: 'Winch — лицензия MIT',
-    mitLede:
-      'Тот же текст идёт вместе с приложением и лежит в файле <code>LICENSE</code> репозитория.',
+      'Winch — свободная программа под лицензией MIT. Она запускает yt-dlp и входящие в комплект сборки FFmpeg как отдельные процессы; у них свои лицензии, они перечислены ниже.',
+    mitTitle: 'Лицензия Winch — MIT',
+    mitLede: 'Тот же текст включён в программу и лежит в репозитории в файле <code>LICENSE</code>.',
     thirdTitle: 'Лицензии сторонних компонентов',
-    thirdCaption: 'Компоненты в комплекте Winch и их лицензии',
+    thirdCaption: 'Компоненты, входящие в комплект Winch, и их лицензии',
     thComponent: 'Компонент',
     thSource: 'Источник',
     thLicence: 'Лицензия',
@@ -599,23 +647,23 @@ const ru: Strings = {
         'yt-dlp (ночные сборки)',
         'github.com/yt-dlp/yt-dlp-nightly-builds',
         'https://github.com/yt-dlp/yt-dlp-nightly-builds',
-        'Unlicense — yt-dlp передан в общественное достояние.',
+        'Unlicense: yt-dlp передан в общественное достояние.',
       ],
       [
-        'FFmpeg / ffprobe (сборки в комплекте)',
+        'FFmpeg / ffprobe (входят в комплект)',
         'FFmpeg — GPL-3.0-or-later',
         'https://github.com/FFmpeg/FFmpeg',
-        'Собрано с --enable-gpl --enable-version3, запускается отдельным процессом; ffplay не поставляется. Полные соответствующие исходники — git-дерево FFmpeg на том коммите, из которого собрана каждая сборка (репозитории сборок: yt-dlp/FFmpeg-Builds для Linux и Windows; ffmpeg.martin-riedl.de для macOS). GPL относится к бинарникам FFmpeg, а не к самому Winch.',
+        'Собран с опциями --enable-gpl --enable-version3 и запускается отдельным процессом; ffplay в комплект не входит. Полный исходный код — это git-репозиторий FFmpeg на том коммите, из которого собрана каждая сборка (репозитории сборок: yt-dlp/FFmpeg-Builds для Linux и Windows, ffmpeg.martin-riedl.de для macOS). Действие GPL распространяется на бинарники FFmpeg, а не на саму программу Winch.',
       ],
       [
         'deno',
         'github.com/denoland/deno',
         'https://github.com/denoland/deno',
-        'MIT — © 2018–2026 авторы Deno. JS-рантайм, нужный решателю YouTube-челленджей в yt-dlp.',
+        'MIT, © 2018–2026 авторы Deno. Среда выполнения JavaScript, которая нужна yt-dlp для прохождения проверок YouTube.',
       ],
     ],
     notice:
-      'Полное уведомление о сторонних компонентах, включая источники контрольных сумм и каркас установщика, едет в репозитории приложения: <a href="https://github.com/auxfix/winch/blob/main/THIRD-PARTY-LICENSES.md">THIRD-PARTY-LICENSES.md</a>.',
+      'Полный список сторонних компонентов — вместе с источниками контрольных сумм и материалами установщика — есть в репозитории программы: <a href="https://github.com/auxfix/winch/blob/main/THIRD-PARTY-LICENSES.md">THIRD-PARTY-LICENSES.md</a>.',
   },
 };
 

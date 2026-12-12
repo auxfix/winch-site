@@ -362,14 +362,18 @@ export function formatBytes(bytes: number): string {
 }
 
 /** "2026-12-09T16:54:20Z" → "9 December 2026" (UTC); pass a locale for the
- * translated pages (the RU site uses "ru-RU"). */
+ * translated pages (the RU site uses "ru-RU" → "9 декабря 2026"). */
 export function formatDate(iso: string, locale = 'en-GB'): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString(locale, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+  // Russian ends the date with a "г." year marker; drop it so the sentence can
+  // end in its own full stop ("…, вышла 12 декабря 2026.").
+  return d
+    .toLocaleDateString(locale, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    })
+    .replace(/\s*г\.$/, '');
 }

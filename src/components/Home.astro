@@ -2,7 +2,8 @@
 /**
  * The home page body, shared by / (en) and /ru/ — the language comes in as a
  * prop and every string comes from the i18n dictionary (i18n.ts). Release
- * data (titles, highlights, dates) is shown as published by the manifest.
+ * data (titles, highlights, dates) is shown as published by the manifest;
+ * the RU changelog shows the translations in RELEASES_RU where one exists.
  */
 import Base from '../layouts/Base.astro';
 import brand from '../brand/brand.json';
@@ -17,8 +18,9 @@ import {
   OS_LABELS,
   verifyAssets,
   type OSName,
+  type Release,
 } from '../lib/releases';
-import { fill, stringsFor, type Lang } from '../lib/i18n';
+import { fill, pluralForm, RELEASES_RU, stringsFor, type Lang } from '../lib/i18n';
 
 interface Props {
   lang: Lang;
@@ -59,6 +61,17 @@ const PLATFORM_CHIPS: [string, string][] = [
 ];
 
 const changelog = manifest.releases.slice(0, 5);
+
+// A release as displayed: translated on the RU page when RELEASES_RU has it
+// (highlight by highlight, so a count mismatch falls back per line).
+const shownRelease = (r: Release) => {
+  const tr = lang === 'ru' ? RELEASES_RU[r.tag] : undefined;
+  return {
+    ...r,
+    title: tr?.title ?? r.title,
+    highlights: r.highlights.map((h, i) => tr?.highlights[i] ?? h),
+  };
+};
 ---
 
 <Base title={t.home.meta.title} description={t.home.meta.description} lang={lang}>
@@ -100,7 +113,11 @@ const changelog = manifest.releases.slice(0, 5);
               <h3>
                 {OS_LABELS[os]}{' '}
                 {assets.length > 0 && (
-                  <span class="badge">{`${assets.length} ${t.home.filesBadge}`}</span>
+                  <span class="badge">
+                    {fill(t.home.filesBadge[pluralForm(assets.length)], {
+                      n: String(assets.length),
+                    })}
+                  </span>
                 )}
               </h3>
               <p class="req">{fill(t.home.requirements, { req: requirementFor(os) })}</p>
@@ -230,9 +247,11 @@ const changelog = manifest.releases.slice(0, 5);
   <section id="changelog">
     <div class="wrap">
       <h2>{t.home.changelogTitle}</h2>
-      <p class="lede">{fill(t.home.changelogLede, { n: String(changelog.length) })}</p>
+      <p class="lede">
+        {fill(t.home.changelogLede[pluralForm(changelog.length)], { n: String(changelog.length) })}
+      </p>
       {
-        changelog.map((r) => (
+        changelog.map(shownRelease).map((r) => (
           <div class="release">
             <h3>
               {r.title} {r.prerelease && <span class="badge">{t.home.preRelease}</span>}{' '}
