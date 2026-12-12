@@ -61,7 +61,7 @@ const t = stringsFor(lang);
             {s.platform} <span class="badge">#{s.id}</span>
           </h2>
           <p class="lede">{s.needsCookies}</p>
-          <p set:html={fill(t.cookies.sectionBody, { platform: s.platform.toLowerCase() })} />
+          <p set:html={fill(t.cookies.sectionBody, { platform: s.row })} />
           {s.extra && <p class="notice">{s.extra}</p>}
         </div>
       </section>

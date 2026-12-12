@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import brand from '../brand/brand.json';
-import { counterpart, fill, LANGS, STRINGS, type Lang, type Strings } from './i18n';
+import {
+  counterpart,
+  fill,
+  LANGS,
+  pluralForm,
+  RELEASES_RU,
+  STRINGS,
+  type Lang,
+  type Strings,
+} from './i18n';
 
 /**
  * The i18n dictionary's guard rails (W-*): the two languages must have the
@@ -44,8 +53,8 @@ describe('dictionary parity (en ↔ ru)', () => {
     // Proper nouns, codes and URLs ("SHA-256", "Firefox", "YouTube") are the
     // same string in both languages; anything with spaces must be translated.
     // The one sanctioned exception: the SPDX licence label, which does not
-    // translate ("FFmpeg — GPL-3.0-or-later").
-    const identicalOk = new Set(['.licences.rows[1][1]']);
+    // translate ("FFmpeg — GPL-3.0-or-later") and the app's own "Other site" row label.
+    const identicalOk = new Set(['.licences.rows[1][1]', '.cookies.sections[4].row']);
     const isNameLike = (s: string) => !s.includes(' ');
     for (const [path, value] of en) {
       expect(ru.get(path), `ru is missing or extra at ${path}`).toBeTruthy();
@@ -109,5 +118,38 @@ describe('fill', () => {
   it('replaces known placeholders and leaves unknown ones alone', () => {
     expect(fill('a {x} b {y}', { x: '1' })).toBe('a 1 b {y}');
     expect(fill('no tokens', {})).toBe('no tokens');
+  });
+});
+
+describe('pluralForm', () => {
+  it('picks one / few / many by the Russian rule', () => {
+    expect([1, 21, 101].map(pluralForm)).toEqual([0, 0, 0]);
+    expect([2, 3, 4, 22, 24].map(pluralForm)).toEqual([1, 1, 1, 1, 1]);
+    expect([0, 5, 11, 12, 14, 20, 25].map(pluralForm)).toEqual([2, 2, 2, 2, 2, 2, 2]);
+  });
+
+  it('reads naturally with the counted strings of both languages', () => {
+    const pick = (forms: [string, string, string], n: number) =>
+      fill(forms[pluralForm(n)], { n: String(n) });
+    expect(pick(STRINGS.ru.home.filesBadge, 2)).toBe('2 файла');
+    expect(pick(STRINGS.ru.home.filesBadge, 1)).toBe('1 файл');
+    expect(pick(STRINGS.ru.home.filesBadge, 5)).toBe('5 файлов');
+    expect(pick(STRINGS.ru.home.changelogLede, 1)).toBe('Последний релиз Winch.');
+    expect(pick(STRINGS.ru.home.changelogLede, 5)).toBe('Последние 5 релизов Winch.');
+    expect(pick(STRINGS.en.home.filesBadge, 2)).toBe('2 files');
+    expect(pick(STRINGS.en.home.changelogLede, 1)).toBe(
+      'The latest release, straight from the release manifest.',
+    );
+  });
+});
+
+describe('RELEASES_RU (translated changelog entries)', () => {
+  it('keys are release tags and every entry is filled in', () => {
+    for (const [tag, entry] of Object.entries(RELEASES_RU)) {
+      expect(tag).toMatch(/^v\d+\.\d+\.\d+$/);
+      expect(entry.title).not.toBe('');
+      expect(entry.highlights.length).toBeGreaterThan(0);
+      for (const h of entry.highlights) expect(h).not.toBe('');
+    }
   });
 });

@@ -259,6 +259,10 @@ describe('helpers', () => {
   it('formatDate renders a UTC long date', () => {
     expect(formatDate('2026-12-09T16:54:20Z')).toBe('9 December 2026');
   });
+  it('formatDate renders Russian without the trailing "г." marker', () => {
+    // "…2026 г." would double the full stop inside a sentence.
+    expect(formatDate('2026-12-12T16:20:20Z', 'ru-RU')).toBe('12 декабря 2026');
+  });
 });
 
 describe('committed fallback', () => {
