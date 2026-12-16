@@ -21,22 +21,22 @@ const sizes = '(min-width: 900px) 640px, 92vw';
     media="(prefers-color-scheme: dark)"
     srcset={`${src('dark', 800)} 800w, ${src('dark', 1600)} 1600w`}
     sizes={sizes}
-    width="1600"
-    height="1200"
+    width="960"
+    height="700"
   />
   <source
     media="(prefers-color-scheme: light)"
     srcset={`${src('light', 800)} 800w, ${src('light', 1600)} 1600w`}
     sizes={sizes}
-    width="1600"
-    height="1200"
+    width="960"
+    height="700"
   />
   <img
     src={src('light', 800)}
     srcset={`${src('light', 800)} 800w, ${src('light', 1600)} 1600w`}
     sizes={sizes}
-    width="1600"
-    height="1200"
+    width="960"
+    height="700"
     alt={alt}
     loading={eager ? 'eager' : 'lazy'}
     decoding="async"
