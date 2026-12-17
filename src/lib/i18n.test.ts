@@ -54,7 +54,11 @@ describe('dictionary parity (en ↔ ru)', () => {
     // same string in both languages; anything with spaces must be translated.
     // The one sanctioned exception: the SPDX licence label, which does not
     // translate ("FFmpeg — GPL-3.0-or-later") and the app's own "Other site" row label.
-    const identicalOk = new Set(['.licences.rows[1][1]', '.cookies.sections[4].row']);
+    const identicalOk = new Set([
+      '.licences.rows[1][1]',
+      '.cookies.sections[4].row',
+      '.legal.rows[2][0]',
+    ]);
     const isNameLike = (s: string) => !s.includes(' ');
     for (const [path, value] of en) {
       expect(ru.get(path), `ru is missing or extra at ${path}`).toBeTruthy();
@@ -94,6 +98,32 @@ describe('dictionary parity (en ↔ ru)', () => {
       expect(new Set(ids).size).toBe(ids.length);
       for (const [browser, steps] of c.browsers) {
         expect(steps.length, `${lang}: ${browser} has steps`).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe('legal copy (issue #65)', () => {
+  const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+
+  it('keeps EN legal blocks within the agreed word budgets', () => {
+    const l = STRINGS.en.legal;
+    expect(l.about.length).toBeGreaterThanOrEqual(2);
+    expect(words(l.about.join(' '))).toBeLessThanOrEqual(120);
+    expect(words(l.purpose)).toBeGreaterThanOrEqual(80);
+    expect(words(l.purpose)).toBeLessThanOrEqual(100);
+    expect(words(l.noServer)).toBeGreaterThanOrEqual(30);
+    expect(words(l.noServer)).toBeLessThanOrEqual(50);
+    expect(words(l.terms)).toBeGreaterThanOrEqual(40);
+    expect(words(l.terms)).toBeLessThanOrEqual(60);
+    expect(l.faq).toHaveLength(3);
+  });
+
+  it('stays neutral about restricted access and platform promotion', () => {
+    for (const lang of LANGS) {
+      const ser = JSON.stringify(STRINGS[lang].legal).toLowerCase();
+      for (const bad of ['bypass', 'get around paywall', 'обходит', 'обойти']) {
+        expect(ser, `${lang}: ${bad}`).not.toContain(bad);
       }
     }
   });

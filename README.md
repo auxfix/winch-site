@@ -23,6 +23,9 @@ manifest that the app repository publishes.
   a GET fallback); links that do not answer are dropped with a warning.
 - No analytics, no cookies, no trackers, no webfonts, no API calls at runtime.
   Dark and light follow the system.
+- A separate legal page (`/legal/`, `/ru/legal/`) holds the plain-language
+  legal information, FAQ and dependency licences, linked from the footer and
+  kept apart from the marketing home page.
 
 ## Build and check locally
 
