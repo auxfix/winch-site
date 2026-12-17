@@ -68,6 +68,16 @@ export const RELEASES_RU: Record<string, { title: string; highlights: string[] }
       'Новые скриншоты в компактном окне 960×700 и автоматическая проверка свежести документации в CI',
     ],
   },
+  'v0.1.4': {
+    title:
+      'Winch v0.1.4: русский интерфейс, окно «О программе», обновления и превью из буфера обмена',
+    highlights: [
+      'Интерфейс теперь на русском и английском: язык переключается сразу в разделе «Настройки → Интерфейс» или следует системному',
+      'Окно «О Winch» с версией программы, строкой «Работает на yt-dlp», ссылками на сайт, Issues, релизы и сторонние лицензии и нейтральным дисклеймером',
+      'Кнопка «Проверить обновления» читает манифест релизов только по нажатию и открывает страницу загрузки',
+      'Необязательный наблюдатель буфера обмена (по умолчанию выключен) предлагает превью скопированной ссылки — сама загрузка не начинается',
+    ],
+  },
   'v0.1.3': {
     title: 'Winch v0.1.3: порядок в именах файлов и правовая информация',
     highlights: [
@@ -288,7 +298,7 @@ const en: Strings = {
       "SHA-256 checksums appear here from the first release that publishes the download manifest (v0.1.0 on). Until then, GitHub's release page is the source of truth.",
     featuresTitle: 'Features and platforms',
     featuresLede:
-      'Winch is a desktop app around <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>: paste a link, pick a format, get a file. Nothing to configure, nothing to install — the engine ships inside the app.',
+      'Winch is a desktop app around <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>: paste a link, pick a format, get a file. Nothing to configure, nothing to install — the engine ships inside the app. The interface speaks English and Russian.',
     otherPlatforms: 'Everything else yt-dlp supports',
     card1: {
       title: 'Paste a link, get a file',
@@ -302,7 +312,7 @@ const en: Strings = {
     card3: {
       title: 'Private content with cookies',
       body: 'For platforms that only serve logged-in users, hand Winch a cookies.txt exported from your browser — Chrome, Firefox and Edge. The path is stored locally; the file never leaves your machine.',
-      alt: 'The settings tab with folders, naming and theme options.',
+      alt: 'The settings tab open on the interface section: theme, language, clipboard watcher, update check and engine.',
     },
     cookiesTitle: 'How to get cookies',
     cookiesLede:
@@ -633,7 +643,7 @@ const ru: Strings = {
       'Контрольные суммы SHA-256 на этой странице взяты из манифеста релиза — он публикуется начиная с v0.1.0. Если суммы вдруг нет, сверяйтесь со страницей релиза на GitHub.',
     featuresTitle: 'Что умеет Winch',
     featuresLede:
-      'Winch работает как настоящая лебёдка: цепляется за ссылку и тянет видео на ваш диск. Внутри — проверенный движок <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>, снаружи — простой интерфейс. Вставьте ссылку, выберите формат — и файл готов. Ничего настраивать и доустанавливать не нужно.',
+      'Winch работает как настоящая лебёдка: цепляется за ссылку и тянет видео на ваш диск. Внутри — проверенный движок <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>, снаружи — простой интерфейс. Вставьте ссылку, выберите формат — и файл готов. Ничего настраивать и доустанавливать не нужно. Интерфейс — на русском и английском.',
     otherPlatforms: 'Все остальные сайты из списка yt-dlp',
     card1: {
       title: 'Вставили ссылку — получили файл',
@@ -647,7 +657,7 @@ const ru: Strings = {
     card3: {
       title: 'Закрытые видео — через cookies',
       body: 'Если сайт показывает видео только после входа в аккаунт, Winch воспользуется cookies вашего браузера — Chrome, Firefox или Edge. Файл cookies никуда не отправляется и остаётся на вашем компьютере.',
-      alt: 'Вкладка «Настройки»: папки, шаблон имени файла и тема.',
+      alt: 'Вкладка «Настройки» на разделе «Интерфейс»: тема, язык, наблюдатель буфера обмена, проверка обновлений и движок.',
     },
     cookiesTitle: 'Откуда взять cookies',
     cookiesLede:
