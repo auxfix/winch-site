@@ -94,6 +94,7 @@ export interface Strings {
   footer: {
     licence: string;
     thirdParty: string;
+    legal: string;
     source: string;
     siteSource: string;
     issues: string;
@@ -173,6 +174,35 @@ export interface Strings {
     rows: [string, string, string, string][];
     notice: string;
   };
+  legal: {
+    meta: { title: string; description: string };
+    badge: string;
+    h1: string;
+    oneLiner: string;
+    aboutTitle: string;
+    about: string[];
+    purposeTitle: string;
+    purpose: string;
+    noServerTitle: string;
+    noServer: string;
+    termsTitle: string;
+    terms: string;
+    faqTitle: string;
+    faq: [string, string][];
+    platformsTitle: string;
+    platforms: string[];
+    licencesTitle: string;
+    licencesLede: string;
+    thComponent: string;
+    thRepository: string;
+    thLicence: string;
+    thRequirements: string;
+    /** [component, link label, link URL, licence type, requirements] */
+    rows: [string, string, string, string, string][];
+    licencesNotice: string;
+    changesTitle: string;
+    changesBody: string;
+  };
 }
 
 const en: Strings = {
@@ -189,6 +219,7 @@ const en: Strings = {
   footer: {
     licence: 'Licence (MIT)',
     thirdParty: 'Third-party licences',
+    legal: 'Legal information',
     source: 'Source',
     siteSource: "This site's source",
     issues: 'Issue tracker',
@@ -256,8 +287,8 @@ const en: Strings = {
       alt: 'The history tab listing previously downloaded videos.',
     },
     card2: {
-      title: 'YouTube, Instagram, VK, Rutube — first-class',
-      body: 'These four are treated as first-class platforms: link preview, formats, per-platform hints and error messages that say what actually went wrong. And under the hood, every other site yt-dlp supports works too.',
+      title: 'Platform support',
+      body: 'Winch recognises links from YouTube, Instagram, VK and Rutube: preview, formats, per-platform hints and clear error messages. Every other site yt-dlp supports works too.',
     },
     card3: {
       title: 'Private content with cookies',
@@ -281,8 +312,8 @@ const en: Strings = {
         'Instagram only serves posts to someone who is logged in. Winch does not have an account of its own, so it borrows your session: you export a cookies.txt from your browser once, and downloads then look like your own visits. The cookies guide shows how, step by step.',
       ],
       [
-        'Does it remove DRM or get around paywalls?',
-        'No. Winch downloads only what your browser could already show you as you — nothing more. Streams protected by DRM or content behind a login you do not have stay out of reach, by design.',
+        'Can Winch download DRM-protected or paid content?',
+        'No. Winch downloads only content your browser can already display for you as a signed-in user — nothing more. Content protected by DRM or requiring a subscription you do not have cannot be downloaded, by design.',
       ],
       [
         'Is anything collected or sent anywhere?',
@@ -429,6 +460,94 @@ const en: Strings = {
     notice:
       'The complete third-party notice file, including checksum sources and installer scaffolding, ships in the app repository: <a href="https://github.com/auxfix/winch/blob/main/THIRD-PARTY-LICENSES.md">THIRD-PARTY-LICENSES.md</a>.',
   },
+  legal: {
+    meta: {
+      title: 'Legal information — Winch',
+      description:
+        'How Winch is intended to be used: personal non-commercial purpose, responsibility for copyright and platform rules, no server side, no logs and dependency licences.',
+    },
+    badge: 'Legal information',
+    h1: 'Legal information',
+    oneLiner:
+      'Plain-language terms of use, responsibility and licensing for the Winch desktop application.',
+    aboutTitle: 'About Winch',
+    about: [
+      'Winch is a desktop application that provides support for downloading media content from popular video platforms and social networks. Paste a link, choose audio or video, and save the file to a folder on your computer.',
+      'The app is fully client-side: it runs on your machine and has no server side. Winch uses the open-source yt-dlp engine and bundled media tools to process links locally, shows a preview before downloading, and keeps a queue and history on your device.',
+      'Winch is intended for personal, non-commercial use. It is available for Linux, Windows and macOS.',
+    ],
+    purposeTitle: 'Purpose and responsibility',
+    purpose:
+      'Winch is intended for personal, non-commercial use only. You are responsible for how you use the app and for complying with copyright law and the rules of the platforms you download from. The developer does not control, host, review or store the content you download, and does not operate any server that receives your links or files. Download only content you have the right to use, and respect the terms of service of each platform. The app is provided as is, without warranties or guarantees regarding downloaded material.',
+    noServerTitle: 'No server side, no logs',
+    noServer:
+      'Winch is a fully client-side application: all operations are performed locally on your device. It has no server side, does not collect usage data or personal information, and does not keep logs of your downloads or links. Your files and history stay on your computer.',
+    termsTitle: 'Platform terms and copyright',
+    terms:
+      'Downloading content may conflict with the terms of use of some platforms. You are responsible for checking and following each platform’s user agreement, as well as applicable copyright law. Use Winch only for content you are allowed to download and do not redistribute material you do not own.',
+    faqTitle: 'FAQ',
+    faq: [
+      [
+        'What is the application for?',
+        'Winch is for personal, non-commercial use: it helps you save media content from supported platforms to your own computer.',
+      ],
+      [
+        'Does the application store downloaded files or logs?',
+        'No. Winch is a fully client-side application: everything is processed locally on your device, it has no server, and it does not collect or store your downloaded files or logs remotely.',
+      ],
+      [
+        'What should I do if content is protected by copyright?',
+        'Do not distribute it and do not use it for commercial purposes. Keep it for personal use only and follow the platform’s terms and copyright law.',
+      ],
+    ],
+    platformsTitle: 'How platform names are used',
+    platforms: [
+      'Platform names appear on this site only as technical information — to show which links the application can process. They are not advertising, recommendations or endorsements, and no marketing epithets are attached to them.',
+      'This also reflects Russian legal specifics: we avoid wording that could be perceived as advertising or promoting organisations banned in Russia, and mention a platform only where the functionality requires it, in neutral technical context. We do not promise access to content contrary to platform rules or paid features.',
+    ],
+    licencesTitle: 'Dependency licences',
+    licencesLede:
+      'The Winch source code is open on GitHub at <a href="https://github.com/auxfix/winch">auxfix/winch</a> under the MIT licence. Every component keeps its own licence: the table lists where its source lives, its licence type and what the licence requires when you redistribute it.',
+    thComponent: 'Component',
+    thRepository: 'Repository',
+    thLicence: 'Licence type',
+    thRequirements: 'Licence requirements',
+    rows: [
+      [
+        'Winch',
+        'github.com/auxfix/winch',
+        'https://github.com/auxfix/winch',
+        'MIT',
+        'Include the MIT copyright and permission notice in copies or substantial portions of the software.',
+      ],
+      [
+        'yt-dlp',
+        'github.com/yt-dlp/yt-dlp',
+        'https://github.com/yt-dlp/yt-dlp',
+        'Unlicense',
+        'Public domain dedication; no attribution required.',
+      ],
+      [
+        'FFmpeg / ffprobe',
+        'github.com/FFmpeg/FFmpeg',
+        'https://github.com/FFmpeg/FFmpeg',
+        'GPL-3.0-or-later',
+        'Bundled builds use --enable-gpl --enable-version3. If you redistribute the binaries, provide the corresponding source (FFmpeg at the build revision plus the build scripts listed in THIRD-PARTY-LICENSES.md) under GPL-3.0-or-later; the source is available from the FFmpeg and build repositories and on request under the project’s written offer.',
+      ],
+      [
+        'deno',
+        'github.com/denoland/deno',
+        'https://github.com/denoland/deno',
+        'MIT',
+        'Include the MIT copyright and permission notice; the full text is in licenses/deno-MIT.txt.',
+      ],
+    ],
+    licencesNotice:
+      'Full texts, bundled build sources and the Rust crate inventory: <a href="https://github.com/auxfix/winch/blob/main/THIRD-PARTY-LICENSES.md">THIRD-PARTY-LICENSES.md</a>. The legal reference and complaint-response template live in <a href="https://github.com/auxfix/winch/blob/main/LEGAL.md">LEGAL.md</a>, and changes are recorded in <a href="https://github.com/auxfix/winch/blob/main/LEGAL_CHANGELOG.md">LEGAL_CHANGELOG.md</a>.',
+    changesTitle: 'Changes to legal texts',
+    changesBody:
+      'Changes are recorded in <a href="https://github.com/auxfix/winch/blob/main/LEGAL_CHANGELOG.md">LEGAL_CHANGELOG.md</a>. Licence texts and bundled-component notices are on the <a href="{licences}">licences page</a>.',
+  },
 };
 
 const ru: Strings = {
@@ -445,6 +564,7 @@ const ru: Strings = {
   footer: {
     licence: 'Лицензия (MIT)',
     thirdParty: 'Лицензии сторонних компонентов',
+    legal: 'Правовая информация',
     source: 'Исходный код',
     siteSource: 'Исходный код сайта',
     issues: 'Сообщить о проблеме',
@@ -512,8 +632,8 @@ const ru: Strings = {
       alt: 'Вкладка «История» со списком скачанных видео.',
     },
     card2: {
-      title: 'YouTube, Instagram, VK и Rutube — как родные',
-      body: 'Winch узнаёт эти сайты по одной ссылке, показывает превью ещё до скачивания и объясняет по-человечески, что пошло не так и как это исправить. А ещё через него качаются все остальные сайты из списка yt-dlp.',
+      title: 'Поддержка платформ',
+      body: 'Winch распознаёт ссылки с YouTube, Instagram, VK и Rutube: показывает превью, форматы, подсказки и понятные сообщения об ошибках. Остальные сайты из списка yt-dlp тоже работают.',
     },
     card3: {
       title: 'Закрытые видео — через cookies',
@@ -537,8 +657,8 @@ const ru: Strings = {
         'Instagram показывает посты только тем, кто вошёл в аккаунт. Собственного аккаунта у Winch нет, поэтому он пользуется вашим: один раз сохраните cookies из браузера — и сайт воспринимает скачивание так, будто это вы зашли сами. Как это сделать, пошагово описано в инструкции.',
       ],
       [
-        'Winch снимает DRM или обходит платные подписки?',
-        'Нет. Winch скачивает только то, что вы и так можете посмотреть в браузере, — и ничего сверх этого. Видео с защитой DRM или по подписке, которой у вас нет, скачать не получится. Так и задумано.',
+        'Можно ли скачать контент с DRM или платной подпиской?',
+        'Нет. Winch сохраняет только то, что вы и так можете посмотреть в браузере под своей учётной записью, — и ничего сверх этого. Контент с защитой DRM или по подписке, которой у вас нет, скачать не получится. Так и задумано.',
       ],
       [
         'Winch следит за мной или отправляет куда-то мои данные?',
@@ -683,6 +803,93 @@ const ru: Strings = {
     ],
     notice:
       'Полный список сторонних компонентов — вместе с источниками контрольных сумм и материалами установщика — есть в репозитории программы: <a href="https://github.com/auxfix/winch/blob/main/THIRD-PARTY-LICENSES.md">THIRD-PARTY-LICENSES.md</a>.',
+  },
+  legal: {
+    meta: {
+      title: 'Правовая информация — Winch',
+      description:
+        'Как можно использовать Winch: личное некоммерческое назначение, ответственность за авторские права и правила платформ, отсутствие сервера и журналов, лицензии зависимостей.',
+    },
+    badge: 'Правовая информация',
+    h1: 'Правовая информация',
+    oneLiner: 'Условия использования, ответственность и лицензии Winch простыми словами.',
+    aboutTitle: 'О программе',
+    about: [
+      'Winch — настольная программа, которая поддерживает скачивание медиаконтента с популярных видеоплатформ и социальных сетей. Вставьте ссылку, выберите аудио или видео — и сохраните файл в папку на компьютере.',
+      'Программа полностью клиентская: она работает на вашем устройстве и не имеет серверной части. Winch использует открытый движок yt-dlp и встроенные медиаинструменты, обрабатывает ссылки локально, показывает превью до скачивания, а очередь и история хранятся на вашем компьютере.',
+      'Winch предназначен для личного некоммерческого использования. Доступен для Linux, Windows и macOS.',
+    ],
+    purposeTitle: 'Назначение и ответственность',
+    purpose:
+      'Winch предназначен только для личного некоммерческого использования. Вы сами отвечаете за то, как используете программу, и за соблюдение авторских прав и правил платформ, с которых скачиваете. Разработчик не контролирует, не размещает, не проверяет и не хранит скачанный вами контент и не содержит сервер, который получал бы ваши ссылки или файлы. Скачивайте только то, на что у вас есть право, и уважайте условия использования каждой платформы. Программа предоставляется как есть, без гарантий в отношении скачанных материалов.',
+    noServerTitle: 'Без сервера и журналов',
+    noServer:
+      'Winch — полностью клиентское приложение: все операции выполняются локально на вашем устройстве. У программы нет серверной части, она не собирает данные об использовании и личную информацию и не хранит журналы скачиваний или ссылок. Ваши файлы и история остаются на вашем компьютере.',
+    termsTitle: 'Условия платформ и авторские права',
+    terms:
+      'Скачивание контента может противоречить условиям использования некоторых платформ. Вы обязаны самостоятельно проверять и соблюдать пользовательское соглашение каждой платформы, а также действующее законодательство об авторском праве. Используйте Winch только для того контента, который вам разрешено скачивать, и не распространяйте чужой материал.',
+    faqTitle: 'Вопросы и ответы',
+    faq: [
+      [
+        'Для чего нужна программа?',
+        'Winch предназначен для личного некоммерческого использования: он помогает сохранять медиаконтент с поддерживаемых платформ на ваш компьютер.',
+      ],
+      [
+        'Программа хранит скачанные файлы или журналы?',
+        'Нет. Winch — полностью клиентское приложение: всё обрабатывается локально на вашем устройстве, у программы нет сервера, и она не собирает и не хранит скачанные файлы или журналы.',
+      ],
+      [
+        'Что делать, если контент защищён авторским правом?',
+        'Не распространяйте его и не используйте в коммерческих целях. Оставьте его для личного использования и соблюдайте условия платформы и авторское право.',
+      ],
+    ],
+    platformsTitle: 'Как мы упоминаем платформы',
+    platforms: [
+      'Названия платформ на сайте приводятся только как техническая информация — какие ссылки умеет обрабатывать программа. Это не реклама, не рекомендация и не одобрение, без маркетинговых эпитетов.',
+      'Это учитывает и российские правовые особенности: мы избегаем формулировок, которые можно воспринять как рекламу или продвижение организаций, запрещённых в России, и называем платформу только там, где это нужно для описания работы программы, — нейтрально и по делу. Мы не обещаем доступ к контенту вопреки правилам платформы или платным функциям.',
+    ],
+    licencesTitle: 'Лицензии зависимостей',
+    licencesLede:
+      'Исходный код Winch открыт на GitHub: <a href="https://github.com/auxfix/winch">auxfix/winch</a>, лицензия MIT. У каждого компонента своя лицензия: в таблице указано, где лежит исходный код, тип лицензии и что она требует при распространении.',
+    thComponent: 'Компонент',
+    thRepository: 'Репозиторий',
+    thLicence: 'Тип лицензии',
+    thRequirements: 'Требования лицензии',
+    rows: [
+      [
+        'Winch',
+        'github.com/auxfix/winch',
+        'https://github.com/auxfix/winch',
+        'MIT (свободная лицензия)',
+        'Сохраните текст лицензии и уведомление об авторских правах в копиях или существенных частях программы.',
+      ],
+      [
+        'yt-dlp',
+        'github.com/yt-dlp/yt-dlp',
+        'https://github.com/yt-dlp/yt-dlp',
+        'Unlicense (общественное достояние)',
+        'Передан в общественное достояние; указание авторства не требуется.',
+      ],
+      [
+        'FFmpeg / ffprobe',
+        'github.com/FFmpeg/FFmpeg',
+        'https://github.com/FFmpeg/FFmpeg',
+        'GPL-3.0-or-later (копилефт)',
+        'Сборки собраны с --enable-gpl --enable-version3. При распространении бинарников предоставьте соответствующий исходный код (FFmpeg на коммите сборки и скрипты сборки из THIRD-PARTY-LICENSES.md) на условиях GPL-3.0-or-later; исходники доступны в репозиториях FFmpeg и сборок, а также по письменному запросу согласно оферте проекта.',
+      ],
+      [
+        'deno',
+        'github.com/denoland/deno',
+        'https://github.com/denoland/deno',
+        'MIT (свободная лицензия)',
+        'Сохраните текст лицензии и уведомление об авторских правах; полный текст — в licenses/deno-MIT.txt.',
+      ],
+    ],
+    licencesNotice:
+      'Полные тексты, исходники встроенных сборок и список Rust-крейтов: <a href="https://github.com/auxfix/winch/blob/main/THIRD-PARTY-LICENSES.md">THIRD-PARTY-LICENSES.md</a>. Правовая справка и шаблон ответа на жалобу — в <a href="https://github.com/auxfix/winch/blob/main/LEGAL.md">LEGAL.md</a>, история изменений — в <a href="https://github.com/auxfix/winch/blob/main/LEGAL_CHANGELOG.md">LEGAL_CHANGELOG.md</a>.',
+    changesTitle: 'История изменений правовых текстов',
+    changesBody:
+      'Изменения фиксируются в <a href="https://github.com/auxfix/winch/blob/main/LEGAL_CHANGELOG.md">LEGAL_CHANGELOG.md</a>. Тексты лицензий и уведомления о сторонних компонентах — на <a href="{licences}">странице лицензий</a>.',
   },
 };
 

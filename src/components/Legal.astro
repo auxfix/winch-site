@@ -1,0 +1,116 @@
+---
+/**
+ * The legal information page body, shared by /legal/ and /ru/legal/ — the
+ * language comes in as a prop, every string from the i18n dictionary (#65).
+ * Kept separate from the marketing home page; linked from the footer.
+ */
+import Base from '../layouts/Base.astro';
+import { fill, stringsFor, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = stringsFor(lang);
+const base = import.meta.env.BASE_URL;
+const pageBase = `${base}${lang === 'ru' ? 'ru/' : ''}`;
+---
+
+<Base title={t.legal.meta.title} description={t.legal.meta.description} lang={lang}>
+  <section class="hero">
+    <div class="wrap">
+      <span class="badge">{t.legal.badge}</span>
+      <h1>{t.legal.h1}</h1>
+      <p class="one-liner">{t.legal.oneLiner}</p>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <h2>{t.legal.aboutTitle}</h2>
+      {t.legal.about.map((paragraph) => <p class="lede">{paragraph}</p>)}
+    </div>
+  </section>
+
+  <section id="purpose">
+    <div class="wrap">
+      <h2>{t.legal.purposeTitle}</h2>
+      <p class="notice">{t.legal.purpose}</p>
+    </div>
+  </section>
+
+  <section id="no-server">
+    <div class="wrap">
+      <h2>{t.legal.noServerTitle}</h2>
+      <p>{t.legal.noServer}</p>
+    </div>
+  </section>
+
+  <section id="platform-terms">
+    <div class="wrap">
+      <h2>{t.legal.termsTitle}</h2>
+      <p>{t.legal.terms}</p>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <div class="wrap">
+      <h2>{t.legal.faqTitle}</h2>
+      {
+        t.legal.faq.map(([question, answer]) => (
+          <>
+            <h3>{question}</h3>
+            <p>{answer}</p>
+          </>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="platforms">
+    <div class="wrap">
+      <h2>{t.legal.platformsTitle}</h2>
+      {t.legal.platforms.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+  </section>
+
+  <section id="licences">
+    <div class="wrap">
+      <h2>{t.legal.licencesTitle}</h2>
+      <p class="lede" set:html={t.legal.licencesLede} />
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{t.legal.thComponent}</th>
+            <th scope="col">{t.legal.thRepository}</th>
+            <th scope="col">{t.legal.thLicence}</th>
+            <th scope="col">{t.legal.thRequirements}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            t.legal.rows.map(([name, label, url, licence, requirements]) => (
+              <tr>
+                <th scope="row">{name}</th>
+                <td>
+                  <a href={url}>{label}</a>
+                </td>
+                <td>{licence}</td>
+                <td>{requirements}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="notice" set:html={t.legal.licencesNotice} />
+    </div>
+  </section>
+
+  <section id="changes">
+    <div class="wrap">
+      <h2>{t.legal.changesTitle}</h2>
+      <p set:html={fill(t.legal.changesBody, { licences: `${pageBase}licences/` })} />
+    </div>
+  </section>
+</Base>
