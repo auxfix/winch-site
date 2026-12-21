@@ -77,3 +77,15 @@ same names in both repos (`auxfix/winch` uses them for artifact uploads).
 ## Repository setup (W-12)
 
 See `docs/repo-setup.md` — the three settings applied once by hand.
+
+## Project planning
+
+Website work is tracked on the shared GitHub project
+<https://github.com/users/auxfix/projects/3/> together with the application,
+using the same labels and fields (type, area, platform, priority, queue, size,
+risk, decision). The programme, execution queues, agent work units and the
+decision and risk registers live in the application repository under
+`docs/planning/` (`auxfix/winch`). Every planned issue carries a stable
+`<!-- winch-work-id: ID -->`; `docs/planning/inventory.json` is the
+machine-readable list. Website changes never block an application release
+unless the release issue says so.
