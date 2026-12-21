@@ -7,8 +7,9 @@ name: Planning page
 #
 # Three data tiers, each labelled on the page: live project data (token present)
 # → the committed `data/planning-snapshot.json` (with its own date) → the plan's
-# planned values. A failed generation never blocks the site: the caller is told
-# through the `built` output and simply publishes without the page.
+# planned values. If the generator itself fails, a small placeholder is
+# published instead, so the address never turns into a 404 and the site's
+# deploy is never blocked.
 
 on:
   workflow_call:
@@ -29,8 +30,8 @@ jobs:
     name: Planning page
     runs-on: ubuntu-latest
     outputs:
-      built: ${{ steps.generate.outputs.built }}
-      mode: ${{ steps.generate.outputs.mode }}
+      built: ${{ steps.result.outputs.built }}
+      mode: ${{ steps.result.outputs.mode }}
     steps:
       - uses: actions/checkout@v4
       # The generator and its inputs live in the application repository.
@@ -57,19 +58,54 @@ jobs:
             --fallback data/planning-snapshot.json \
             --out "$RUNNER_TEMP/planning/index.html" \
             --report "$RUNNER_TEMP/planning-report.json"
-          echo "built=true" >> "$GITHUB_OUTPUT"
-          echo "mode=$(node -p "require('$RUNNER_TEMP/planning-report.json').mode")" >> "$GITHUB_OUTPUT"
-      - name: Data tier
-        if: steps.generate.outcome == 'success'
-        env:
-          MODE: ${{ steps.generate.outputs.mode }}
-        run: echo "Planning page built from **$MODE** data." >> "$GITHUB_STEP_SUMMARY"
-      - name: Not built
+      - name: Placeholder when the generator failed
         if: steps.generate.outcome != 'success'
         run: |
-          echo "⚠️ The planning page was not built: the generator failed (see the log above). The site is published without /planning/." >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNNER_TEMP/planning"
+          cat > "$RUNNER_TEMP/planning/index.html" <<'HTML'
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8" />
+              <meta name="viewport" content="width=device-width, initial-scale=1" />
+              <title>Winch — development status</title>
+            </head>
+            <body style="margin: 0; padding: 24px; font: 16px/1.5 system-ui, sans-serif">
+              <main>
+                <h1>Development status</h1>
+                <p>This page could not be generated during this deploy.</p>
+                <p>
+                  The project board is the source of truth:
+                  <a href="https://github.com/users/auxfix/projects/3/"
+                    >Winch — Engineering, Releases &amp; Growth</a
+                  >
+                </p>
+                <p><a href="https://auxfix.github.io/winch-site/">Back to the Winch site</a></p>
+              </main>
+            </body>
+          </html>
+          HTML
+      - name: Result
+        id: result
+        env:
+          GENERATED: ${{ steps.generate.outcome }}
+        run: |
+          echo "built=true" >> "$GITHUB_OUTPUT"
+          if [ "$GENERATED" = "success" ]; then
+            echo "mode=$(node -p "require('$RUNNER_TEMP/planning-report.json').mode")" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=unavailable" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Data tier
+        env:
+          MODE: ${{ steps.result.outputs.mode }}
+        run: |
+          if [ "$MODE" = "unavailable" ]; then
+            echo "⚠️ The planning page could not be generated (see the log of the generate step); a placeholder was published instead." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Planning page built from **$MODE** data." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v4
-        if: steps.generate.outcome == 'success'
         with:
           name: planning-page
           path: ${{ runner.temp }}/planning/index.html

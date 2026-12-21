@@ -75,8 +75,9 @@ These are made and closed; re-open them via an issue, not silently.
     `data/planning-snapshot.json`, with its own date → the plan's planned
     values. The reusable `planning-page.yml` workflow runs the generator in
     its own job with only that token and hands the page over as an
-    artifact, so it never meets the deploy, mirror or Pages credentials; a
-    failed generation never blocks the site. The page carries its own
+    artifact, so it never meets the deploy, mirror or Pages credentials. A
+    failed generation publishes a small placeholder instead — never a 404
+    and never a blocked deploy. The page carries its own
     inline script and styles (decision 2 allowed one inline script on the
     home page), fetches nothing in the browser, is English-only and outside
     the bilingual layout; the internal registers (decisions, risks,
