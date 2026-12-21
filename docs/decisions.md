@@ -77,7 +77,9 @@ These are made and closed; re-open them via an issue, not silently.
     its own job with only that token and hands the page over as an
     artifact, so it never meets the deploy, mirror or Pages credentials. A
     failed generation publishes a small placeholder instead — never a 404
-    and never a blocked deploy. The page carries its own
+    and never a blocked deploy. A generator that writes no `--report` file
+    (an application `main` from before the follow-up, #135) counts as
+    unavailable: it would ignore `--site` and produce the local variant. The page carries its own
     inline script and styles (decision 2 allowed one inline script on the
     home page), fetches nothing in the browser, is English-only and outside
     the bilingual layout; the internal registers (decisions, risks,
