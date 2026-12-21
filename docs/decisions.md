@@ -63,3 +63,23 @@ These are made and closed; re-open them via an issue, not silently.
     which also enforces key-tree and `{placeholder}` parity between the
     languages. hreflang alternates (en/ru/x-default) and the header switcher
     derive from `counterpart()`; pa11y audits all six URLs.
+12. **Development-status page `/planning/` (2026-12-22).** A static,
+    self-contained page generated at build time by the application
+    repository's `scripts/planning-dashboard.mjs`, checked out from its
+    `main` (build time only — a deliberate exception to decision 1, which
+    is about the brand copies: the generator needs the inventory, registers
+    and prompt templates that live there). Three data tiers, each labelled
+    on the page: live project data (needs the `PLANNING_TOKEN` repository
+    secret — a classic token with only `read:project`; the default Actions
+    token cannot read project fields) → the committed
+    `data/planning-snapshot.json`, with its own date → the plan's planned
+    values. The reusable `planning-page.yml` workflow runs the generator in
+    its own job with only that token and hands the page over as an
+    artifact, so it never meets the deploy, mirror or Pages credentials; a
+    failed generation never blocks the site. The page carries its own
+    inline script and styles (decision 2 allowed one inline script on the
+    home page), fetches nothing in the browser, is English-only and outside
+    the bilingual layout; the internal registers (decisions, risks,
+    hygiene) stay on the local page and in the repository. The link checker
+    now ignores inline scripts (it was matching `${…}` placeholders).
+    pa11y audits the page.

@@ -4,3 +4,6 @@ package-lock.json
 public/screenshots/
 data/releases.fallback.json
 .lighthouseci/
+# generated: the planning page and its data snapshot
+data/planning-snapshot.json
+public/planning/

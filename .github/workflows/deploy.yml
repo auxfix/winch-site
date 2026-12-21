@@ -3,7 +3,8 @@ name: Deploy
 # Builds and publishes the site to GitHub Pages, optionally syncs an S3
 # mirror and purges its CDN, then runs the post-deploy check (W-9, W-10).
 # Hourly schedule picks up a new app release without any token; without the
-# mirror secrets nothing extra runs and nothing fails.
+# mirror secrets nothing extra runs and nothing fails. The development-status
+# page (/planning/) is rebuilt on every run by the reusable planning workflow.
 
 on:
   push:
@@ -23,7 +24,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  planning:
+    # Development-status page (/planning/); the deploy job publishes it with
+    # the site and does not fail when it could not be built.
+    uses: ./.github/workflows/planning-page.yml
+    secrets:
+      planning-token: ${{ secrets.PLANNING_TOKEN }}
+
   deploy:
+    needs: planning
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -37,6 +46,12 @@ jobs:
       MIRROR_CDN_AUTH_JSON: ${{ secrets.MIRROR_CDN_AUTH_JSON }}
     steps:
       - uses: actions/checkout@v4
+      - name: Planning page (from the planning job)
+        if: needs.planning.outputs.built == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: planning-page
+          path: public/planning
       - uses: actions/setup-node@v4
         with:
           node-version: 22

@@ -32,7 +32,9 @@ for (const page of pages) {
 }
 
 for (const page of pages) {
-  const html = await readFile(page, 'utf8');
+  // Attributes only: the planning page builds its links in an inline script,
+  // and `${…}` placeholders there are not URLs.
+  const html = (await readFile(page, 'utf8')).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   for (const m of html.matchAll(/(?:href|src)=["']([^"']+)["']/g)) {
     const raw = m[1];
     checked++;
