@@ -1,0 +1,76 @@
+name: Planning page
+
+# Development-status page (/planning/): a static, self-contained page generated
+# by the application repository's `scripts/planning-dashboard.mjs`. It is built
+# here, in its own job and with only the read-only PLANNING_TOKEN, so that code
+# from another repository never meets the deploy, mirror or Pages credentials.
+#
+# Three data tiers, each labelled on the page: live project data (token present)
+# → the committed `data/planning-snapshot.json` (with its own date) → the plan's
+# planned values. A failed generation never blocks the site: the caller is told
+# through the `built` output and simply publishes without the page.
+
+on:
+  workflow_call:
+    secrets:
+      planning-token:
+        required: false
+    outputs:
+      built:
+        value: ${{ jobs.planning.outputs.built }}
+      mode:
+        value: ${{ jobs.planning.outputs.mode }}
+
+permissions:
+  contents: read
+
+jobs:
+  planning:
+    name: Planning page
+    runs-on: ubuntu-latest
+    outputs:
+      built: ${{ steps.generate.outputs.built }}
+      mode: ${{ steps.generate.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      # The generator and its inputs live in the application repository.
+      - uses: actions/checkout@v4
+        with:
+          repository: auxfix/winch
+          ref: main
+          path: .planning-app
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts
+            docs/planning
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate (live data, committed snapshot, or planned values)
+        id: generate
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.planning-token }}
+        run: |
+          node .planning-app/scripts/planning-dashboard.mjs --site \
+            --fallback data/planning-snapshot.json \
+            --out "$RUNNER_TEMP/planning/index.html" \
+            --report "$RUNNER_TEMP/planning-report.json"
+          echo "built=true" >> "$GITHUB_OUTPUT"
+          echo "mode=$(node -p "require('$RUNNER_TEMP/planning-report.json').mode")" >> "$GITHUB_OUTPUT"
+      - name: Data tier
+        if: steps.generate.outcome == 'success'
+        env:
+          MODE: ${{ steps.generate.outputs.mode }}
+        run: echo "Planning page built from **$MODE** data." >> "$GITHUB_STEP_SUMMARY"
+      - name: Not built
+        if: steps.generate.outcome != 'success'
+        run: |
+          echo "⚠️ The planning page was not built: the generator failed (see the log above). The site is published without /planning/." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: steps.generate.outcome == 'success'
+        with:
+          name: planning-page
+          path: ${{ runner.temp }}/planning/index.html
+          retention-days: 1
