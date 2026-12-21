@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: auxfix/winch
-          ref: main
+          ref: planning-dashboard-site
           path: .planning-app
           fetch-depth: 1
           sparse-checkout: |
