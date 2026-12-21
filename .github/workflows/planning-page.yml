@@ -58,6 +58,9 @@ jobs:
             --fallback data/planning-snapshot.json \
             --out "$RUNNER_TEMP/planning/index.html" \
             --report "$RUNNER_TEMP/planning-report.json"
+          # A generator without --report support (an older main) wrote the wrong
+          # page variant: treat it as unavailable.
+          test -s "$RUNNER_TEMP/planning-report.json"
       - name: Placeholder when the generator failed
         if: steps.generate.outcome != 'success'
         run: |
