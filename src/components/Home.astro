@@ -16,6 +16,7 @@ import {
   latestRelease,
   loadReleases,
   OS_LABELS,
+  previousRelease,
   verifyAssets,
   type OSName,
   type Release,
@@ -34,6 +35,7 @@ const ru = lang === 'ru' ? 'ru-RU' : 'en-GB';
 // every asset URL is verified to answer, dead links are dropped with a warning.
 const manifest = await loadReleases({ fallback });
 const latest = latestRelease(manifest);
+const prevRelease = previousRelease(manifest);
 const verified = await verifyAssets(latest.assets);
 const byOS = groupByOS(verified);
 const base = import.meta.env.BASE_URL;
@@ -182,6 +184,23 @@ const shownRelease = (r: Release) => {
       }
 
       <p class="notice">{t.home.checksumNotice}</p>
+      {
+        prevRelease ? (
+          <p
+            class="notice"
+            set:html={fill(t.home.archiveLine, {
+              archive: `${pageBase}versions/`,
+              version: prevRelease.version,
+              date: formatDate(prevRelease.publishedAt, ru),
+            })}
+          />
+        ) : (
+          <p
+            class="notice"
+            set:html={fill(t.home.archiveLineFirst, { archive: `${pageBase}versions/` })}
+          />
+        )
+      }
     </div>
   </section>
 

@@ -294,6 +294,29 @@ export async function loadReleases(opts: LoadOptions = {}): Promise<Manifest> {
   return m;
 }
 
+/** Checks one URL to answer at build time (HEAD, GET fallback for 405/501). */
+export async function urlAnswers(
+  url: string,
+  f: FetchLike = fetch,
+  timeoutMs = 10_000,
+): Promise<boolean> {
+  for (const method of ['HEAD', 'GET'] as const) {
+    try {
+      const res = await f(url, {
+        method,
+        redirect: 'follow',
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (res.status >= 200 && res.status < 400) return true;
+      if (method === 'HEAD' && (res.status === 405 || res.status === 501)) continue;
+      return false;
+    } catch {
+      if (method === 'GET') return false;
+    }
+  }
+  return false;
+}
+
 /**
  * Checks every asset URL (and mirror URL) to answer at build time; drops
  * failures with a warning so a dead download link never reaches the page.
@@ -304,32 +327,15 @@ export async function verifyAssets(
   log: (msg: string) => void = (m) => console.warn(`[releases] ${m}`),
   timeoutMs = 10_000,
 ): Promise<Asset[]> {
-  async function answers(url: string): Promise<boolean> {
-    for (const method of ['HEAD', 'GET'] as const) {
-      try {
-        const res = await f(url, {
-          method,
-          redirect: 'follow',
-          signal: AbortSignal.timeout(timeoutMs),
-        });
-        if (res.status >= 200 && res.status < 400) return true;
-        if (method === 'HEAD' && (res.status === 405 || res.status === 501)) continue;
-        return false;
-      } catch {
-        if (method === 'GET') return false;
-      }
-    }
-    return false;
-  }
   const kept: Asset[] = [];
   for (const a of assets) {
-    if (!(await answers(a.url))) {
+    if (!(await urlAnswers(a.url, f, timeoutMs))) {
       log(`asset dropped, URL does not answer: ${a.name} (${a.url})`);
       continue;
     }
     const mirrors: string[] = [];
     for (const m of a.mirrors) {
-      if (await answers(m)) mirrors.push(m);
+      if (await urlAnswers(m, f, timeoutMs)) mirrors.push(m);
       else log(`mirror dropped, URL does not answer: ${m}`);
     }
     kept.push({ ...a, mirrors });
@@ -351,7 +357,53 @@ export function groupByOS(assets: Asset[]): Record<OSName, Asset[]> {
 }
 
 export function latestRelease(manifest: Manifest): Release {
-  return manifest.releases[0];
+  return manifest.releases.find((r) => r.tag === manifest.latest) ?? manifest.releases[0];
+}
+
+/** Releases sorted newest first (manifest order is kept as a tie-break). */
+function newestFirst(manifest: Manifest): Release[] {
+  return [...manifest.releases].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+}
+
+/** The release just before the latest one, or null when only one is published. */
+export function previousRelease(manifest: Manifest): Release | null {
+  return newestFirst(manifest).find((r) => r.tag !== manifest.latest) ?? null;
+}
+
+/** Download URL of a named asset on a GitHub release (e.g. SHA256SUMS). */
+export function releaseAssetUrl(release: Release, name: string): string {
+  return `https://github.com/${REPOSITORY}/releases/download/${release.tag}/${name}`;
+}
+
+export interface VersionRow {
+  release: Release;
+  status: 'latest' | 'superseded';
+  byOS: Record<OSName, Asset[]>;
+  /** Systems with no verified installer for this release (empty = complete). */
+  missingOS: OSName[];
+}
+
+/**
+ * Rows for the previous-versions archive (SITE-VERSIONS-01): every published
+ * release, newest first, `latest` taken from the manifest. `verified` maps a
+ * release tag to the assets whose URLs answered the build-time check (the
+ * manifest's own list when a tag is absent). A release with missing assets is
+ * kept and flagged through `missingOS` — the archive never hides a version.
+ */
+export function versionArchive(
+  manifest: Manifest,
+  verified: Record<string, Asset[]> = {},
+): VersionRow[] {
+  return newestFirst(manifest).map((release) => {
+    const byOS = groupByOS(verified[release.tag] ?? release.assets);
+    const missingOS = (Object.keys(byOS) as OSName[]).filter((os) => byOS[os].length === 0);
+    return {
+      release,
+      status: release.tag === manifest.latest ? 'latest' : 'superseded',
+      byOS,
+      missingOS,
+    };
+  });
 }
 
 /** 294861304 → "294.9 MB" (decimal MB, as installers are conventionally shown). */

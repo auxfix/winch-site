@@ -8,10 +8,16 @@ import {
   groupByOS,
   latestRelease,
   loadReleases,
+  previousRelease,
+  releaseAssetUrl,
+  urlAnswers,
   validateManifest,
   verifyAssets,
+  versionArchive,
+  type Asset,
   type FetchLike,
   type Manifest,
+  type Release,
 } from './releases';
 
 const okManifest = {
@@ -276,5 +282,130 @@ describe('committed fallback', () => {
         expect(a.bytes).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe('previous-versions archive (SITE-VERSIONS-01)', () => {
+  const asset = (os: Asset['os'], name: string): Asset => ({
+    os,
+    arch: os === 'macos' ? 'aarch64' : 'x86_64',
+    kind: os === 'linux' ? 'appimage' : os === 'windows' ? 'nsis' : 'dmg',
+    name,
+    bytes: 1_000_000,
+    sha256: 'ab'.repeat(32),
+    url: `https://example.com/${name}`,
+    mirrors: [],
+  });
+  const release = (tag: string, publishedAt: string, assets: Asset[]): Release => ({
+    version: tag.replace(/^v/, ''),
+    tag,
+    title: tag,
+    publishedAt,
+    prerelease: false,
+    notesUrl: `https://github.com/auxfix/winch/releases/tag/${tag}`,
+    highlights: [],
+    requirements: {},
+    assets,
+  });
+  const manifest = (releases: Release[], latest: string): Manifest => ({
+    schema: 1,
+    repository: 'auxfix/winch',
+    generatedAt: '2026-12-22T00:00:00Z',
+    latest,
+    releases,
+    source: 'manifest',
+  });
+  const full = (tag: string) => [
+    asset('linux', `Winch_${tag}_amd64.AppImage`),
+    asset('windows', `Winch_${tag}_x64-setup.exe`),
+    asset('macos', `Winch_${tag}_universal.dmg`),
+  ];
+
+  it('lists every release newest first with latest/superseded status from manifest.latest', () => {
+    const m = manifest(
+      [
+        release('v0.1.1', '2026-12-14T00:00:00Z', full('0.1.1')),
+        release('v0.1.2', '2026-12-15T00:00:00Z', full('0.1.2')),
+        release('v0.1.0', '2026-12-13T00:00:00Z', full('0.1.0')),
+      ],
+      'v0.1.2',
+    );
+    const rows = versionArchive(m);
+    expect(rows.map((r) => r.release.tag)).toEqual(['v0.1.2', 'v0.1.1', 'v0.1.0']);
+    expect(rows.map((r) => r.status)).toEqual(['latest', 'superseded', 'superseded']);
+    expect(rows.every((r) => r.missingOS.length === 0)).toBe(true);
+    expect(rows[0].byOS.linux.map((a) => a.name)).toEqual(['Winch_0.1.2_amd64.AppImage']);
+  });
+
+  it('keeps a release with missing assets and flags the missing systems', () => {
+    const m = manifest(
+      [
+        release('v0.1.1', '2026-12-14T00:00:00Z', [asset('linux', 'Winch_0.1.1_amd64.AppImage')]),
+        release('v0.1.0', '2026-12-13T00:00:00Z', []),
+      ],
+      'v0.1.1',
+    );
+    const rows = versionArchive(m);
+    expect(rows.map((r) => r.release.tag)).toEqual(['v0.1.1', 'v0.1.0']);
+    expect(rows[0].missingOS).toEqual(['windows', 'macos']);
+    expect(rows[0].byOS.linux).toHaveLength(1);
+    expect(rows[1].missingOS).toEqual(['linux', 'windows', 'macos']);
+    expect(rows[1].byOS).toEqual({ linux: [], windows: [], macos: [] });
+  });
+
+  it('uses build-time verified assets when given and treats an empty list as none answering', () => {
+    const m = manifest(
+      [
+        release('v0.1.1', '2026-12-14T00:00:00Z', full('0.1.1')),
+        release('v0.1.0', '2026-12-13T00:00:00Z', full('0.1.0')),
+      ],
+      'v0.1.1',
+    );
+    const rows = versionArchive(m, {
+      'v0.1.1': [asset('linux', 'Winch_0.1.1_amd64.AppImage')],
+      'v0.1.0': [],
+    });
+    expect(rows[0].missingOS).toEqual(['windows', 'macos']);
+    expect(rows[1].missingOS).toEqual(['linux', 'windows', 'macos']);
+  });
+
+  it('previousRelease returns the release before latest, or null with one release', () => {
+    const two = manifest(
+      [
+        release('v0.1.1', '2026-12-14T00:00:00Z', full('0.1.1')),
+        release('v0.1.0', '2026-12-13T00:00:00Z', full('0.1.0')),
+      ],
+      'v0.1.1',
+    );
+    expect(previousRelease(two)?.tag).toBe('v0.1.0');
+    const one = manifest([release('v0.1.1', '2026-12-14T00:00:00Z', full('0.1.1'))], 'v0.1.1');
+    expect(previousRelease(one)).toBeNull();
+  });
+
+  it('releaseAssetUrl builds the GitHub download URL for a release asset', () => {
+    const r = release('v0.1.4', '2026-12-17T00:00:00Z', []);
+    expect(releaseAssetUrl(r, 'SHA256SUMS')).toBe(
+      'https://github.com/auxfix/winch/releases/download/v0.1.4/SHA256SUMS',
+    );
+  });
+
+  it('urlAnswers accepts HEAD, falls back to GET on 405 and rejects 404', async () => {
+    const methods: string[] = [];
+    const ok: FetchLike = (async (_url: string, init?: RequestInit) => {
+      methods.push(init?.method ?? '');
+      return { status: 200 };
+    }) as unknown as FetchLike;
+    expect(await urlAnswers('https://example.com/a', ok)).toBe(true);
+    expect(methods).toEqual(['HEAD']);
+
+    const fallbackMethods: string[] = [];
+    const head405: FetchLike = (async (_url: string, init?: RequestInit) => {
+      fallbackMethods.push(init?.method ?? '');
+      return { status: init?.method === 'HEAD' ? 405 : 200 };
+    }) as unknown as FetchLike;
+    expect(await urlAnswers('https://example.com/a', head405)).toBe(true);
+    expect(fallbackMethods).toEqual(['HEAD', 'GET']);
+
+    expect(await urlAnswers('https://example.com/a', statusResponse(404))).toBe(false);
   });
 });
