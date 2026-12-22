@@ -114,6 +114,7 @@ export interface Strings {
     licence: string;
     thirdParty: string;
     legal: string;
+    versions: string;
     source: string;
     siteSource: string;
     issues: string;
@@ -163,6 +164,8 @@ export interface Strings {
     preRelease: string;
     notesOnGithub: string;
     downloadForPrefix: string;
+    archiveLine: string;
+    archiveLineFirst: string;
   };
   cookies: {
     meta: { title: string; description: string };
@@ -222,6 +225,25 @@ export interface Strings {
     changesTitle: string;
     changesBody: string;
   };
+  versions: {
+    meta: { title: string; description: string };
+    badge: string;
+    h1: string;
+    oneLiner: string;
+    latest: string;
+    superseded: string;
+    prerelease: string;
+    releasedOn: string;
+    installersTitle: string;
+    noBuild: string;
+    incomplete: string;
+    noInstallers: string;
+    notes: string;
+    checksums: string;
+    regressionTitle: string;
+    regressionBody: string[];
+    regressionWhich: string;
+  };
 }
 
 const en: Strings = {
@@ -239,6 +261,7 @@ const en: Strings = {
     licence: 'Licence (MIT)',
     thirdParty: 'Third-party licences',
     legal: 'Legal information',
+    versions: 'All versions',
     source: 'Source',
     siteSource: "This site's source",
     issues: 'Issue tracker',
@@ -348,6 +371,10 @@ const en: Strings = {
     preRelease: 'pre-release',
     notesOnGithub: 'Release notes on GitHub',
     downloadForPrefix: 'Download for',
+    archiveLine:
+      'Every published version stays downloadable in the <a href="{archive}">versions archive</a>; the previous release is <strong>{version}</strong> ({date}).',
+    archiveLineFirst:
+      'Every published version stays downloadable in the <a href="{archive}">versions archive</a>.',
   },
   cookies: {
     meta: {
@@ -567,6 +594,36 @@ const en: Strings = {
     changesBody:
       'Changes are recorded in <a href="https://github.com/auxfix/winch/blob/main/LEGAL_CHANGELOG.md">LEGAL_CHANGELOG.md</a>. Licence texts and bundled-component notices are on the <a href="{licences}">licences page</a>.',
   },
+  versions: {
+    meta: {
+      title: 'All versions — Winch',
+      description:
+        'Every published Winch release, newest first, with installers for Linux, Windows and macOS, checksums and release notes — so a regression always has a way back.',
+    },
+    badge: 'Archive',
+    h1: 'All versions',
+    oneLiner:
+      'Every Winch release stays here, newest first. If a newer version misbehaves, reinstall a previous one from this page and tell us what happened.',
+    latest: 'Latest',
+    superseded: 'Superseded',
+    prerelease: 'Pre-release',
+    releasedOn: 'Published {date}',
+    installersTitle: 'Installers',
+    noBuild: 'no verified installer',
+    incomplete:
+      'Some installers for this release could not be verified when this page was built — the <a href="{notes}">release page on GitHub</a> lists everything that was published.',
+    noInstallers:
+      'No installer link for this release could be verified when this page was built — see the <a href="{notes}">release page on GitHub</a>.',
+    notes: 'Release notes on GitHub',
+    checksums: 'SHA256SUMS (checksums)',
+    regressionTitle: 'Hit a regression? Go back a version',
+    regressionBody: [
+      'If a new release breaks something that worked before, install the previous version from the list above: the download links, checksums and notes for every release are right here. Nothing is removed from this page when a newer version comes out.',
+      'Then report the regression in the <a href="{issues}">issue tracker</a> — name the version that broke and the version you went back to, and describe what went wrong.',
+    ],
+    regressionWhich:
+      'Which version to reinstall: the newest release above the one that broke, or simply the previous entry in the list. The latest release is marked <strong>Latest</strong>; every other one is <strong>Superseded</strong>.',
+  },
 };
 
 const ru: Strings = {
@@ -584,6 +641,7 @@ const ru: Strings = {
     licence: 'Лицензия (MIT)',
     thirdParty: 'Лицензии сторонних компонентов',
     legal: 'Правовая информация',
+    versions: 'Все версии',
     source: 'Исходный код',
     siteSource: 'Исходный код сайта',
     issues: 'Сообщить о проблеме',
@@ -693,6 +751,10 @@ const ru: Strings = {
     preRelease: 'предварительная версия',
     notesOnGithub: 'Полный список изменений — на GitHub',
     downloadForPrefix: 'Скачать для',
+    archiveLine:
+      'Каждый выпуск остаётся доступным для скачивания в <a href="{archive}">архиве версий</a>; предыдущая версия — <strong>{version}</strong> ({date}).',
+    archiveLineFirst:
+      'Каждый выпуск остаётся доступным для скачивания в <a href="{archive}">архиве версий</a>.',
   },
   cookies: {
     meta: {
@@ -909,6 +971,36 @@ const ru: Strings = {
     changesTitle: 'История изменений правовых текстов',
     changesBody:
       'Изменения фиксируются в <a href="https://github.com/auxfix/winch/blob/main/LEGAL_CHANGELOG.md">LEGAL_CHANGELOG.md</a>. Тексты лицензий и уведомления о сторонних компонентах — на <a href="{licences}">странице лицензий</a>.',
+  },
+  versions: {
+    meta: {
+      title: 'Все версии — Winch',
+      description:
+        'Все выпущенные версии Winch от новых к старым: установщики для Linux, Windows и macOS, контрольные суммы и заметки о релизе — чтобы при регрессии всегда можно было вернуться к стабильной версии.',
+    },
+    badge: 'Архив',
+    h1: 'Все версии',
+    oneLiner:
+      'Здесь собраны все выпуски Winch — от новых к старым. Если новая версия ведёт себя странно, поставьте предыдущую с этой страницы и расскажите нам, что случилось.',
+    latest: 'Актуальная',
+    superseded: 'Заменена',
+    prerelease: 'Предварительная версия',
+    releasedOn: 'Вышла {date}',
+    installersTitle: 'Установщики',
+    noBuild: 'установщик не проверен',
+    incomplete:
+      'При сборке этой страницы не удалось проверить часть установщиков — полный список опубликованных файлов есть на <a href="{notes}">странице релиза на GitHub</a>.',
+    noInstallers:
+      'При сборке этой страницы не удалось проверить ни одной ссылки на установщик — смотрите <a href="{notes}">страницу релиза на GitHub</a>.',
+    notes: 'Заметки о релизе на GitHub',
+    checksums: 'SHA256SUMS (контрольные суммы)',
+    regressionTitle: 'Что-то сломалось? Вернитесь на прошлую версию',
+    regressionBody: [
+      'Если новая версия сломала то, что раньше работало, поставьте предыдущую из списка выше: ссылки на скачивание, контрольные суммы и заметки есть у каждого релиза. Ни один выпуск с этой страницы не пропадает.',
+      'А ещё расскажите о проблеме в <a href="{issues}">трекере задач</a>: укажите версию, в которой всё сломалось, версию, на которую вы вернулись, и что именно пошло не так.',
+    ],
+    regressionWhich:
+      'Какую версию ставить: ту, что стоит в списке сразу над сломанной, или просто предыдущую строку. Актуальный релиз помечен как <strong>Актуальная</strong>, остальные — как <strong>Заменена</strong>.',
   },
 };
 

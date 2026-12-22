@@ -86,3 +86,17 @@ These are made and closed; re-open them via an issue, not silently.
     hygiene) stay on the local page and in the repository. The link checker
     now ignores inline scripts (it was matching `${…}` placeholders).
     pa11y audits the page.
+13. **Previous-versions archive `/versions/` and `/ru/versions/` (2026-12-22,
+    SITE-VERSIONS-01, application decision D-14).** Every published release is
+    listed newest first from the same manifest the home page uses, with
+    version, date, status (`Latest` / `Superseded`), installers per OS,
+    `SHA256SUMS` and the GitHub notes link; the home page links to the archive
+    and names the previous release, and the footer links it on every page.
+    The list derivation lives in `versionArchive()` (`src/lib/releases.ts`),
+    which sorts newest first and marks `latest` from `manifest.latest`; every
+    installer and `SHA256SUMS` link is HEAD-checked at build time like the
+    home page downloads, and a release whose links do not answer (or only
+    partly answer) is **kept and flagged** rather than hidden — the page then
+    says which installers could not be verified and points at the release page
+    on GitHub. The page also carries the regression note (which version to
+    reinstall, where to report) in both languages. pa11y audits both URLs.

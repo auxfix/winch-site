@@ -12,10 +12,12 @@
     "http://localhost:4321/winch-site/cookies-guide/",
     "http://localhost:4321/winch-site/licences/",
     "http://localhost:4321/winch-site/legal/",
+    "http://localhost:4321/winch-site/versions/",
     "http://localhost:4321/winch-site/ru/",
     "http://localhost:4321/winch-site/ru/cookies-guide/",
     "http://localhost:4321/winch-site/ru/licences/",
     "http://localhost:4321/winch-site/ru/legal/",
+    "http://localhost:4321/winch-site/ru/versions/",
     "http://localhost:4321/winch-site/planning/"
   ]
 }

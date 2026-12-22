@@ -26,6 +26,9 @@ manifest that the app repository publishes.
 - A separate legal page (`/legal/`, `/ru/legal/`) holds the plain-language
   legal information, FAQ and dependency licences, linked from the footer and
   kept apart from the marketing home page.
+- The previous-versions archive (`/versions/`, `/ru/versions/`) lists every
+  published release with its installers, checksums and notes so a regression
+  always has a way back; the home page links it and names the previous release.
 
 ## Build and check locally
 

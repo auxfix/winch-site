@@ -1,0 +1,131 @@
+---
+/**
+ * The previous-versions archive body, shared by /versions/ and /ru/versions/
+ * (SITE-VERSIONS-01, decision D-14): every published release, newest first,
+ * with installers, checksums and notes so a regression has a way back.
+ * Build-time data comes from the release manifest (W-7); every installer and
+ * checksums link is HEAD-checked before it reaches the page (decision 5).
+ */
+import Base from '../layouts/Base.astro';
+import brand from '../brand/brand.json';
+import fallback from '../../data/releases.fallback.json';
+import {
+  formatBytes,
+  formatDate,
+  loadReleases,
+  OS_LABELS,
+  releaseAssetUrl,
+  urlAnswers,
+  verifyAssets,
+  versionArchive,
+  type Asset,
+  type OSName,
+  type Release,
+} from '../lib/releases';
+import { fill, RELEASES_RU, stringsFor, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = stringsFor(lang);
+const ru = lang === 'ru' ? 'ru-RU' : 'en-GB';
+
+// Build-time data: manifest → GitHub API → committed fallback (W-7). Every
+// release's installers are link-checked; dead links are dropped with a warning
+// and the release row stays, flagged by missingOS.
+const manifest = await loadReleases({ fallback });
+const verifiedLists = await Promise.all(manifest.releases.map((r) => verifyAssets(r.assets)));
+const verified: Record<string, Asset[]> = {};
+manifest.releases.forEach((r, i) => {
+  verified[r.tag] = verifiedLists[i];
+});
+const rows = versionArchive(manifest, verified);
+const checksumOk = await Promise.all(
+  rows.map((row) => urlAnswers(releaseAssetUrl(row.release, 'SHA256SUMS'))),
+);
+
+const osList: OSName[] = ['linux', 'windows', 'macos'];
+const shownTitle = (r: Release) =>
+  lang === 'ru' ? (RELEASES_RU[r.tag]?.title ?? r.title) : r.title;
+---
+
+<Base title={t.versions.meta.title} description={t.versions.meta.description} lang={lang}>
+  <section class="hero">
+    <div class="wrap">
+      <span class="badge">{t.versions.badge}</span>
+      <h1>{t.versions.h1}</h1>
+      <p class="one-liner">{t.versions.oneLiner}</p>
+    </div>
+  </section>
+
+  <section id="releases">
+    <div class="wrap">
+      {
+        rows.map((row, i) => (
+          <article class="release" data-version={row.release.tag}>
+            <h3>
+              {row.release.tag}{' '}
+              <span class="badge">
+                {row.status === 'latest' ? t.versions.latest : t.versions.superseded}
+              </span>
+              {row.release.prerelease && <span class="badge">{t.versions.prerelease}</span>}{' '}
+              <span class="date">
+                — {fill(t.versions.releasedOn, { date: formatDate(row.release.publishedAt, ru) })}
+              </span>
+            </h3>
+            <p>{shownTitle(row.release)}</p>
+            {row.missingOS.length === osList.length ? (
+              <p
+                class="notice"
+                set:html={fill(t.versions.noInstallers, { notes: row.release.notesUrl })}
+              />
+            ) : (
+              <>
+                <ul>
+                  {osList.map((os) => (
+                    <li>
+                      <strong>{OS_LABELS[os]}</strong>:{' '}
+                      {row.byOS[os].length === 0
+                        ? t.versions.noBuild
+                        : row.byOS[os].map((a, j) => (
+                            <>
+                              {j > 0 && ', '}
+                              <a href={a.url}>{a.name}</a> ({formatBytes(a.bytes)})
+                            </>
+                          ))}
+                    </li>
+                  ))}
+                </ul>
+                {row.missingOS.length > 0 && (
+                  <p
+                    class="notice"
+                    set:html={fill(t.versions.incomplete, { notes: row.release.notesUrl })}
+                  />
+                )}
+              </>
+            )}
+            <p>
+              <a href={row.release.notesUrl}>{t.versions.notes}</a>
+              {checksumOk[i] && (
+                <>
+                  {' · '}
+                  <a href={releaseAssetUrl(row.release, 'SHA256SUMS')}>{t.versions.checksums}</a>
+                </>
+              )}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="regression">
+    <div class="wrap">
+      <h2>{t.versions.regressionTitle}</h2>
+      {t.versions.regressionBody.map((p) => <p set:html={fill(p, { issues: brand.issues })} />)}
+      <p class="notice" set:html={t.versions.regressionWhich} />
+    </div>
+  </section>
+</Base>
